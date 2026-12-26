@@ -1,0 +1,55 @@
+node_modules
+.next
+.git
+.gitignore
+*.log
+.env
+.env.*
+.env.local
+.env.*.local
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Tests + coverage
+.pytest_cache
+__pycache__
+tests
+e2e
+__tests__
+test-results
+playwright-report
+coverage
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+
+# Build artifacts
+.turbo
+.cache
+dist
+
+# Tooling
+scripts
+docs
+*.md
+Dockerfile
+docker-compose*.yml
+.dockerignore
+# Hand-made backups of any file (docker-compose.yml.bak-…, *.bak) stay out of the context
+*.bak*
+
+# Editor/CI
+.vscode
+.idea
+.claude
+.github
+
+# DB dumps / backups never enter the build context
+backups/
+**/backups/
+*.dump
+*.sql
+*.sql.gz
+secrets/

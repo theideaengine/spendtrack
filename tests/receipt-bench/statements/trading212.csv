@@ -1,0 +1,7 @@
+Action,Time,Ticker,No. of shares,Price / share,Currency (Total),Total,Result
+Deposit,2031-07-02 10:00:00,,,,EUR,2000.00,
+Market buy,2031-07-03 14:11:00,ABC,12,142.10,EUR,1705.20,
+Market sell,2031-07-19 15:40:00,ABC,12,151.55,EUR,1818.60,113.40
+Interest on cash,2031-07-31 23:00:00,,,,EUR,3.11,
+Card debit,2031-07-15 08:00:00,,,,EUR,2.99,
+Withdrawal,2031-07-28 11:00:00,,,,EUR,500.00,

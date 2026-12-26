@@ -1,0 +1,7 @@
+# For working on the code: publishes the database and the parser on this computer.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db migrate parser
+services:
+  db:
+    ports: ["127.0.0.1:15470:5432"]
+  parser:
+    ports: ["127.0.0.1:15471:8000"]
