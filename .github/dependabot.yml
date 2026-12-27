@@ -6,9 +6,17 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # the statement parser stays on Python 3.12, the version its locked packages were checked with
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
