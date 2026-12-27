@@ -10,6 +10,11 @@ updates:
       # typescript-eslint does not support TypeScript 7 yet
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # a new major version of the database layer is its own piece of work
+      - dependency-name: prisma
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /
     schedule:
