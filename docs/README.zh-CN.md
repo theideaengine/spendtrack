@@ -43,9 +43,11 @@
 
 ## 运行
 
-在本文件夹中：
+请先启动 Docker。打开终端并运行（没有 Git：在 GitHub 页面选择 **Code**，再选 **Download ZIP**，解压后在该文件夹中只运行最后一行）：
 
 ```bash
+git clone https://github.com/theideaengine/spendtrack.git
+cd spendtrack
 docker compose up -d
 ```
 

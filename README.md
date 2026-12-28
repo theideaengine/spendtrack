@@ -2,6 +2,8 @@
 
 English · [简体中文](docs/README.zh-CN.md) · [Español](docs/README.es.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Italiano](docs/README.it.md) · [日本語](docs/README.ja.md) · [Русский](docs/README.ru.md) · [हिन्दी](docs/README.hi.md)
 
+[![Tests](https://github.com/theideaengine/spendtrack/actions/workflows/ci.yml/badge.svg)](https://github.com/theideaengine/spendtrack/actions/workflows/ci.yml)
+
 Track what you spend. It runs on your own computer, and your data stays there.
 
 ![The overview page with demo data: spending by category, goals and upcoming bills around a picture of a small room](docs/screenshot.webp)
@@ -41,11 +43,15 @@ The statement reader runs in a container that can reach services on your compute
 
 ## Run
 
-In this folder:
+Docker has to be running. Open a terminal and run:
 
 ```bash
+git clone https://github.com/theideaengine/spendtrack.git
+cd spendtrack
 docker compose up -d
 ```
+
+No git? On the GitHub page choose **Code**, then **Download ZIP**, unpack it, open a terminal in that folder and run only the last line.
 
 Open <http://localhost:3170>. The first start builds the app and takes a few minutes; later starts take seconds.
 There is nothing to fill in: passwords and keys are made for you and stay on your computer.
@@ -117,6 +123,8 @@ npm test               # vitest
 npm run test:parser    # pytest, needs scripts/parser-requirements.txt
 ```
 
+The type check, the lint, the app tests and the parser tests also run on GitHub at every upload (`.github/workflows/ci.yml`).
+
 ## Layout
 
 | Path | Contents |
@@ -133,3 +141,19 @@ npm run test:parser    # pytest, needs scripts/parser-requirements.txt
 
 Statements, exports, backups and dumps are never part of this repository (see `.gitignore`).
 Keep them outside the working tree.
+
+## Licence
+
+MIT, see [`LICENSE`](LICENSE). Copyright 2026 The Idea Engine.
+
+## Help and more apps
+
+Faults, questions and ideas: [open an issue](https://github.com/theideaengine/theideaengine/issues/new/choose). Issues are public, so leave out private data. Security problems: see [`SECURITY.md`](SECURITY.md).
+
+More from The Idea Engine, all free and running on your own PC:
+
+- [Pension planner](https://github.com/theideaengine/pension): German and UK state pension, and the gap to the income you want
+- [Trading desk](https://github.com/theideaengine/trading): stock research, a portfolio and a trade journal
+- [Picture Studio](https://github.com/theideaengine/picture-studio): pictures and video on your own graphics card, on top of ComfyUI
+
+How the apps were built: [theideaengine.net/blog](https://theideaengine.net/blog/)

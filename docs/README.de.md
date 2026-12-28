@@ -43,9 +43,11 @@ Der Kontoauszugleser läuft in einem Container, der Dienste auf deinem Computer 
 
 ## Starten
 
-In diesem Ordner:
+Docker muss laufen. Öffne ein Terminal und führe aus (ohne Git: auf der GitHub-Seite **Code**, dann **Download ZIP**, entpacken und in diesem Ordner nur die letzte Zeile ausführen):
 
 ```bash
+git clone https://github.com/theideaengine/spendtrack.git
+cd spendtrack
 docker compose up -d
 ```
 

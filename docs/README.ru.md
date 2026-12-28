@@ -43,9 +43,11 @@
 
 ## Запуск
 
-В этой папке:
+Docker должен быть запущен. Откройте терминал и выполните (без Git: на странице GitHub выберите **Code**, затем **Download ZIP**, распакуйте и выполните в этой папке только последнюю строку):
 
 ```bash
+git clone https://github.com/theideaengine/spendtrack.git
+cd spendtrack
 docker compose up -d
 ```
 

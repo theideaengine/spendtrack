@@ -43,9 +43,11 @@ Il lettore di estratti conto gira in un container che può raggiungere i servizi
 
 ## Avvio
 
-In questa cartella:
+Docker deve essere in esecuzione. Apri un terminale ed esegui (senza Git: nella pagina GitHub scegli **Code**, poi **Download ZIP**, estrai ed esegui solo l'ultima riga in quella cartella):
 
 ```bash
+git clone https://github.com/theideaengine/spendtrack.git
+cd spendtrack
 docker compose up -d
 ```
 

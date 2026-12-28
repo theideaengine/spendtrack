@@ -43,9 +43,11 @@ O leitor de extratos roda em um contêiner que pode acessar serviços no seu com
 
 ## Executar
 
-Nesta pasta:
+O Docker precisa estar em execução. Abra um terminal e execute (sem Git: na página do GitHub, escolha **Code** e **Download ZIP**, descompacte e execute só a última linha nessa pasta):
 
 ```bash
+git clone https://github.com/theideaengine/spendtrack.git
+cd spendtrack
 docker compose up -d
 ```
 

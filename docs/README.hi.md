@@ -43,9 +43,11 @@
 
 ## चलाएँ
 
-इस फ़ोल्डर में:
+Docker चालू होना चाहिए। टर्मिनल खोलें और चलाएँ (Git नहीं है? GitHub पेज पर **Code**, फिर **Download ZIP** चुनें, अनज़िप करें और उस फ़ोल्डर में केवल आख़िरी पंक्ति चलाएँ):
 
 ```bash
+git clone https://github.com/theideaengine/spendtrack.git
+cd spendtrack
 docker compose up -d
 ```
 

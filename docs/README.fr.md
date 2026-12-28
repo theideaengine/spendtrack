@@ -43,9 +43,11 @@ Le lecteur de relevés tourne dans un conteneur qui peut atteindre des services 
 
 ## Lancement
 
-Dans ce dossier :
+Docker doit être lancé. Ouvrez un terminal et exécutez (sans Git : sur la page GitHub, choisissez **Code** puis **Download ZIP**, décompressez et exécutez seulement la dernière ligne dans ce dossier) :
 
 ```bash
+git clone https://github.com/theideaengine/spendtrack.git
+cd spendtrack
 docker compose up -d
 ```
 

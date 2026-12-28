@@ -43,9 +43,11 @@ The Idea Engine が作成しました。技術構成：Next.js 16、React 19、P
 
 ## 起動
 
-このフォルダーで：
+Docker を起動しておきます。ターミナルを開いて実行してください（Git がない場合は、GitHub のページで **Code** → **Download ZIP** を選んで展開し、そのフォルダーで最後の行だけを実行します）：
 
 ```bash
+git clone https://github.com/theideaengine/spendtrack.git
+cd spendtrack
 docker compose up -d
 ```
 
