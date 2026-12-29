@@ -113,6 +113,13 @@ export interface VehicleSummary {
   months: { month: string; total: number }[];
 }
 
+/** The last day a car's months are counted to: its sale, or today while it is owned. */
+export function countUntil(vehicles: { status: string; soldDate: string | null }[], today: string): string {
+  const sold = vehicles.map((v) => (v.status === "SOLD" ? v.soldDate : null));
+  if (sold.length === 0 || sold.some((d) => !d)) return today;
+  return (sold as string[]).sort().at(-1)!;
+}
+
 export function summariseVehicle(
   charges: VehicleCharge[],
   purchaseDate: string | null,

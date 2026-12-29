@@ -27,6 +27,7 @@ import { formatMoney, formatAmount, formatDate, cn } from "@/lib/utils";
 import { pickerCurrencies, mainCurrency } from "@/lib/currency";
 import {
   summariseVehicle,
+  countUntil,
   signedEur,
   daysUntil,
   type VehicleCharge,
@@ -390,7 +391,7 @@ export function CarClient({
     .map((v) => v.purchaseDate)
     .filter((d): d is string => d != null)
     .sort()[0] ?? null;
-  const overall = summariseVehicle(allCharges, earliestPurchase, today);
+  const overall = summariseVehicle(allCharges, earliestPurchase, countUntil(vehicles, today));
 
   return (
     <div>
@@ -478,7 +479,7 @@ export function CarClient({
 
       <div className="space-y-6">
         {vehicles.map((v) => {
-          const s = summariseVehicle(v.charges, v.purchaseDate, today);
+          const s = summariseVehicle(v.charges, v.purchaseDate, countUntil([v], today));
           const biggest = s.categories[0]?.total ?? 0;
           return (
             <div key={v.id} className="card p-6 relative overflow-hidden">

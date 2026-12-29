@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   byCategory,
   byMonth,
+  countUntil,
   daysUntil,
   monthsOwned,
   signedEur,
@@ -105,6 +106,18 @@ describe("monthsOwned", () => {
   it("never returns zero — a car bought this week must not divide by zero", () => {
     expect(monthsOwned("2031-09-18", "2031-09-20")).toBe(1);
     expect(monthsOwned(null, "2031-09-20")).toBe(1);
+  });
+});
+
+describe("countUntil", () => {
+  it("stops at the sale of a sold car, and at today while one is owned", () => {
+    const sold = (soldDate: string | null) => ({ status: "SOLD", soldDate });
+    expect(countUntil([sold("2031-03-10")], "2032-01-01")).toBe("2031-03-10");
+    expect(countUntil([sold("2031-03-10"), sold("2031-05-01")], "2032-01-01")).toBe("2031-05-01");
+    expect(countUntil([sold("2031-03-10"), { status: "OWNED", soldDate: null }], "2032-01-01")).toBe("2032-01-01");
+    expect(countUntil([sold(null)], "2032-01-01")).toBe("2032-01-01");
+    const car = summariseVehicle([charge(90, { date: "2031-01-05" })], "2031-01-01", countUntil([sold("2031-03-10")], "2032-01-01"));
+    expect([car.monthsCharged, car.runningPerMonth]).toEqual([3, 30]);
   });
 });
 
