@@ -96,7 +96,7 @@ O app só pode ser acessado do seu próprio computador.
 - Cada transação mantém a própria moeda. Os totais a convertem para a moeda principal; uma moeda sem taxa é recusada na importação e nunca é contada 1:1. As taxas são cotadas contra o euro, então qualquer outro par é convertido por meio dele. Quando não há taxa do Banco Central Europeu salva para um dia, é usada uma tabela fixa em `src/lib/currency.ts`.
 - Orçamentos, metas, orçamentos de férias e meses de patrimônio lembram a moeda em que foram digitados ou salvos. Mudar a moeda principal converte o que você vê e não altera nada do que está salvo.
 - As traduções foram feitas com IA e nenhum falante nativo as revisou. Datas e números seguem o idioma; totais em rúpias são agrupados em lakh e crore. Nomes que você digitou, e nomes nos arquivos do seu banco, nunca são traduzidos. As categorias padrão são salvas no idioma que você tinha no primeiro uso.
-- O login é limitado a 10 tentativas por minuto. Cinco senhas erradas bloqueiam a conta por 15 minutos. Todos que acessam neste computador dividem o primeiro limite.
+- O login é limitado a 5 tentativas por minuto para um mesmo e-mail e a 10 por minuto no total. Cinco senhas erradas bloqueiam a conta por 15 minutos. Todos que acessam neste computador dividem o limite de 10.
 - Sair encerra só a sessão deste navegador. Ainda não há uma página para trocar a senha. Uma senha esquecida não pode ser redefinida: anote-a.
 - As páginas dos módulos opcionais continuam acessíveis pelo endereço quando o módulo está desativado. Desativar um módulo o esconde do menu e não apaga nada.
 - Os orçamentos são definidos por categoria, na página Orçamentos.

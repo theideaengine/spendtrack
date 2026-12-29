@@ -98,7 +98,7 @@ The app is reachable from your own computer only.
 - Every transaction keeps its own currency. Totals convert it into the main currency; a currency without a rate is refused at import and never counted 1:1. Rates are quoted against the euro, so any other pair is converted through it. Where no European Central Bank rate is stored for a day, a fixed table in `src/lib/currency.ts` is used.
 - Budgets, goals, holiday budgets and net worth months remember the currency they were typed or stored in. Changing the main currency converts what you see and changes nothing stored.
 - The translations were made with AI and no native speaker has checked them. Dates and numbers follow the language; totals in rupees are grouped in lakh and crore. Names you typed, and names in your bank files, are never translated. The default categories are stored in the language you had at first start.
-- Sign-in is limited to 10 tries a minute. Five wrong passwords lock the account for 15 minutes. All callers on this computer share the first limit.
+- Sign-in is limited to 5 tries a minute for one email address and 10 a minute in all. Five wrong passwords lock the account for 15 minutes. All callers on this computer share the limit of 10.
 - Signing out ends this browser's session only. There is no password change page yet. A forgotten password cannot be reset, so write it down.
 - Pages of optional modules stay reachable by their address when the module is switched off. Switching a module off hides it from the menu and deletes nothing.
 - Budgets are set per category, on the Budgets page.
