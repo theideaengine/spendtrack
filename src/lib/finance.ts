@@ -10,6 +10,7 @@ import {
   nextMonthStart,
   addMonthsUTC,
   daysInMonth,
+  advanceByCadence,
 } from "./utils";
 import { tr, locale } from "./i18n";
 import { monthName } from "./labels";
@@ -1086,6 +1087,7 @@ export interface IncomeOverview {
   streams: IncomeStream[]; // every active income rule in scope, soonest first
   fixedOutgoings: FixedOutgoing[]; // active recurring EXPENSE rules, monthly-normalised
   fixedOutgoingsTotal: number; // EUR per month
+  monthlyIncome: number; // EUR per month from the income rules that go on
 }
 
 /**
@@ -1247,24 +1249,14 @@ export async function getIncomeOverview(
     let remainingPayments = 0;
     let remainingTotal = 0;
     if (r.cadence === "WEEKLY") {
-      // Weekly rules pay ~9.66×/month; project a monthly-equivalent instead of
-      // walking 52 dates — the forecast is month-resolution anyway.
-      const monthly = (amountEur * 52) / 12;
-      // A rule whose nextDate went stale in a PRIOR year is still running — start
-      // it in January. (It used to fall through to month 12 and project nothing.)
-      const firstRuleMonth =
-        nd.getUTCFullYear() < year ? 0 : nd.getUTCFullYear() === year ? nd.getUTCMonth() : 12;
-      for (let m = Math.max(firstOpenMonth, firstRuleMonth); m < 12; m++) {
-        const monthEnd = new Date(Date.UTC(year, m + 1, 0));
-        if (ruleEnd && monthEnd > ruleEnd && new Date(Date.UTC(year, m, 1)) > ruleEnd) break;
-        // The open month is only owed the days still ahead of today — the weeks
-        // behind it have already arrived as actuals.
-        const isOpenMonth = now.getUTCFullYear() === year && m === now.getUTCMonth();
-        const dim = monthEnd.getUTCDate();
-        const share = isOpenMonth ? (dim - today.getUTCDate() + 1) / dim : 1;
-        projectedByMonth[m] += monthly * share;
-        remainingTotal += monthly * share;
-        remainingPayments += Math.round(4 * share);
+      // Every pay day of the year that is still ahead. A rule whose nextDate went
+      // stale in a prior year keeps its weekday and is still running.
+      for (let d = new Date(nd); d.getUTCFullYear() <= year; d = advanceByCadence(d, "WEEKLY")) {
+        if (ruleEnd && d > ruleEnd) break;
+        if (d.getUTCFullYear() < year || d < today || d.getUTCMonth() < firstOpenMonth) continue;
+        projectedByMonth[d.getUTCMonth()] += amountEur;
+        remainingTotal += amountEur;
+        remainingPayments += 1;
       }
     } else {
       for (const m of occurrenceMonths(nd, ruleEnd, r.cadence, year, firstOpenMonth, today)) {
@@ -1358,6 +1350,20 @@ export async function getIncomeOverview(
     .sort((a, b) => b.monthly - a.monthly);
   const fixedOutgoingsTotal = fixedOutgoings.reduce((s, o) => s + o.monthly, 0);
 
+  // Ongoing income per month, for "what is left after the bills": every cadence, also in December. A rule
+  // with one payment left is a contract that is ending, and a rule that has not started is not income yet.
+  const monthlyIncome = incomeRules
+    .filter((r) => inScope(r.account?.company, scope))
+    .filter((r) => recurringHasStarted(new Date(r.nextDate), r.cadence, today))
+    .filter((r) => {
+      if (!r.endDate) return true;
+      let next = new Date(r.nextDate);
+      const day = next.getUTCDate();
+      while (next < today) next = advanceByCadence(next, r.cadence, day);
+      return advanceByCadence(next, r.cadence, day) <= new Date(r.endDate);
+    })
+    .reduce((s, r) => s + perMonth(toMain(dec(r.amount), r.currency), r.cadence), 0);
+
   return {
     year,
     totalYtd,
@@ -1370,6 +1376,7 @@ export async function getIncomeOverview(
     streams,
     fixedOutgoings,
     fixedOutgoingsTotal,
+    monthlyIncome,
   };
 }
 

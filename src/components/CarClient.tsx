@@ -452,7 +452,7 @@ export function CarClient({
             {formatMoney(overall.runningPerMonth)}
           </p>
           <p className="text-xs text-ink-muted mt-1">
-            {trnx("over {monthsOwned} month owned", "over {monthsOwned} months owned", overall.monthsOwned, { monthsOwned: overall.monthsOwned })}
+            {trnx("over {months} month of charges", "over {months} months of charges", overall.monthsCharged, { months: overall.monthsCharged })}
           </p>
         </div>
       </div>
@@ -739,7 +739,7 @@ export function CarClient({
                       <tr className="border-t-2 border-line font-semibold">
                         <td colSpan={4} className="px-2 py-2 text-ink-soft">
                           {trx("Running costs{part}", { part: <span className="text-ink-muted font-normal text-xs">
-                            {trnx(" · {monthsOwned} month · {runningPerMonth}/mo", " · {monthsOwned} months · {runningPerMonth}/mo", s.monthsOwned, { monthsOwned: s.monthsOwned, runningPerMonth: formatMoney(s.runningPerMonth) })}
+                            {trnx(" · {months} month · {runningPerMonth}/mo", " · {months} months · {runningPerMonth}/mo", s.monthsCharged, { months: s.monthsCharged, runningPerMonth: formatMoney(s.runningPerMonth) })}
                           </span> })}
                         </td>
                         <td className="px-2 py-2 text-right tabular-nums text-coral">

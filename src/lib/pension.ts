@@ -67,9 +67,10 @@ export function capitalNeeded(
   let cap = 0;
   for (let age = lifeTo; age > retireAge; age--) {
     const net = (monthlyBurn - incomeAtAge(age, entitlements, toEur)) * 12;
-    cap = (cap + net) / (1 + realReturn);
+    // A later surplus cannot be spent before it is paid, so it never counts for an earlier year.
+    cap = Math.max(0, (cap + net) / (1 + realReturn));
   }
-  return Math.max(0, cap);
+  return cap;
 }
 
 export function project(

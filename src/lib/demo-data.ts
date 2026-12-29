@@ -188,8 +188,6 @@ function buildExtras(y: number, m: number): DemoExtras {
         costs: [
           { kind: "FLIGHT", label: tr("Flights"), date: on(8, 6), amount: 286, reimbursable: false, status: "PAID" },
           { kind: "HOTEL", label: tr("Seaview Guesthouse, 7 nights"), date: on(8, 7), amount: 540, reimbursable: false, status: "PAID" },
-          { kind: "FOOD", label: tr("Meals out"), date: on(8, 10), amount: 310, reimbursable: false, status: "PAID" },
-          { kind: "ACTIVITY", label: tr("Boat trip"), date: on(8, 11), amount: 90, reimbursable: false, status: "PAID" },
         ],
       },
       {

@@ -131,9 +131,17 @@ describe("summariseVehicle", () => {
     expect(s.allIn).toBeCloseTo(23057, 2);
   });
 
-  it("divides only the running costs by the months owned", () => {
+  it("divides only the running costs by the months the charges span", () => {
     expect(s.monthsOwned).toBe(6);
-    expect(s.runningPerMonth).toBeCloseTo(1557 / 6, 2);
+    expect(s.monthsCharged).toBe(7); // March to September
+    expect(s.runningPerMonth).toBeCloseTo(1557 / 7, 2);
+  });
+
+  it("does not spread a year of charges over the years before the first statement", () => {
+    const rows = [charge(60, { date: "2030-12-16" }), charge(60, { date: "2031-12-16" })];
+    const late = summariseVehicle(rows, "2029-12-01", "2031-12-22");
+    expect(late.monthsCharged).toBe(13);
+    expect(late.runningPerMonth).toBeCloseTo(120 / 13, 6);
   });
 
   it("excludes the purchase from the category breakdown", () => {

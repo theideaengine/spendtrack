@@ -369,9 +369,9 @@
   "other": "{runningCharges} Abbuchungen · in deinen Ausgaben"
  },
  "Running · per month": "Laufend · pro Monat",
- "over {monthsOwned} months owned": {
-  "one": "über {monthsOwned} Monat Besitz",
-  "other": "über {monthsOwned} Monate Besitz"
+ "over {months} months of charges": {
+  "one": "aus {months} Monat mit Kosten",
+  "other": "aus {months} Monaten mit Kosten"
  },
  "{vehicles} cars": {
   "one": "{vehicles} Auto",
@@ -406,9 +406,9 @@
  "Untag charge": "Zuordnung aufheben",
  "Untag — the transaction stays": "Zuordnung aufheben — die Buchung bleibt",
  "Running costs{part}": "Laufende Kosten{part}",
- "· {monthsOwned} months · {runningPerMonth}/mo": {
-  "one": "· {monthsOwned} Monat · {runningPerMonth}/Monat",
-  "other": "· {monthsOwned} Monate · {runningPerMonth}/Monat"
+ "· {months} months · {runningPerMonth}/mo": {
+  "one": "· {months} Monat · {runningPerMonth}/Monat",
+  "other": "· {months} Monate · {runningPerMonth}/Monat"
  },
  "Capitalised{part}": "Anschaffung{part}",
  "· kept out of spending totals": "· nicht in den Ausgabensummen",
@@ -1113,8 +1113,6 @@
  "Holiday": "Urlaub",
  "Flights": "Flüge",
  "Seaview Guesthouse, 7 nights": "Pension Seaview, 7 Nächte",
- "Meals out": "Auswärts essen",
- "Boat trip": "Bootsausflug",
  "Mountain weekend": "Wochenende in den Bergen",
  "Cabin, 2 nights": "Hütte, 2 Nächte",
  "Petrol": "Benzin",

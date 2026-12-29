@@ -393,11 +393,11 @@
   "other": "{runningCharges} списания · в ваших расходах"
  },
  "Running · per month": "Содержание · в месяц",
- "over {monthsOwned} months owned": {
-  "one": "за {monthsOwned} месяц владения",
-  "few": "за {monthsOwned} месяца владения",
-  "many": "за {monthsOwned} месяцев владения",
-  "other": "за {monthsOwned} месяца владения"
+ "over {months} months of charges": {
+  "one": "за {months} месяц с расходами",
+  "few": "за {months} месяца с расходами",
+  "many": "за {months} месяцев с расходами",
+  "other": "за {months} месяца с расходами"
  },
  "{vehicles} cars": {
   "one": "{vehicles} машина",
@@ -436,11 +436,11 @@
  "Untag charge": "Снять метку",
  "Untag — the transaction stays": "Снять метку — операция останется",
  "Running costs{part}": "Расходы на содержание{part}",
- "· {monthsOwned} months · {runningPerMonth}/mo": {
-  "one": "· {monthsOwned} месяц · {runningPerMonth}/мес.",
-  "few": "· {monthsOwned} месяца · {runningPerMonth}/мес.",
-  "many": "· {monthsOwned} месяцев · {runningPerMonth}/мес.",
-  "other": "· {monthsOwned} месяца · {runningPerMonth}/мес."
+ "· {months} months · {runningPerMonth}/mo": {
+  "one": "· {months} месяц · {runningPerMonth}/мес.",
+  "few": "· {months} месяца · {runningPerMonth}/мес.",
+  "many": "· {months} месяцев · {runningPerMonth}/мес.",
+  "other": "· {months} месяца · {runningPerMonth}/мес."
  },
  "Capitalised{part}": "Вложение{part}",
  "· kept out of spending totals": "· не входит в общие расходы",
@@ -1171,8 +1171,6 @@
  "Holiday": "Отпуск",
  "Flights": "Перелёты",
  "Seaview Guesthouse, 7 nights": "Seaview Guesthouse, 7 ночей",
- "Meals out": "Еда вне дома",
- "Boat trip": "Прогулка на катере",
  "Mountain weekend": "Выходные в горах",
  "Cabin, 2 nights": "Домик, 2 ночи",
  "Petrol": "Бензин",

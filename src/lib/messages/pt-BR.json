@@ -369,9 +369,9 @@
   "other": "{runningCharges} cobranças · nos seus gastos"
  },
  "Running · per month": "Uso · por mês",
- "over {monthsOwned} months owned": {
-  "one": "em {monthsOwned} mês de posse",
-  "other": "em {monthsOwned} meses de posse"
+ "over {months} months of charges": {
+  "one": "em {months} mês com gastos",
+  "other": "em {months} meses com gastos"
  },
  "{vehicles} cars": {
   "one": "{vehicles} carro",
@@ -406,9 +406,9 @@
  "Untag charge": "Desmarcar cobrança",
  "Untag — the transaction stays": "Desmarcar — a transação permanece",
  "Running costs{part}": "Custos de uso{part}",
- "· {monthsOwned} months · {runningPerMonth}/mo": {
-  "one": "· {monthsOwned} mês · {runningPerMonth}/mês",
-  "other": "· {monthsOwned} meses · {runningPerMonth}/mês"
+ "· {months} months · {runningPerMonth}/mo": {
+  "one": "· {months} mês · {runningPerMonth}/mês",
+  "other": "· {months} meses · {runningPerMonth}/mês"
  },
  "Capitalised{part}": "Investimento{part}",
  "· kept out of spending totals": "· fora dos totais de gastos",
@@ -1113,8 +1113,6 @@
  "Holiday": "Férias",
  "Flights": "Voos",
  "Seaview Guesthouse, 7 nights": "Seaview Guesthouse, 7 noites",
- "Meals out": "Refeições fora",
- "Boat trip": "Passeio de barco",
  "Mountain weekend": "Fim de semana na montanha",
  "Cabin, 2 nights": "Chalé, 2 noites",
  "Petrol": "Gasolina",

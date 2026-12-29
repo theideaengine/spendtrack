@@ -369,9 +369,9 @@
   "other": "{runningCharges} débits · dans vos dépenses"
  },
  "Running · per month": "Usage · par mois",
- "over {monthsOwned} months owned": {
-  "one": "sur {monthsOwned} mois de possession",
-  "other": "sur {monthsOwned} mois de possession"
+ "over {months} months of charges": {
+  "one": "sur {months} mois de dépenses",
+  "other": "sur {months} mois de dépenses"
  },
  "{vehicles} cars": {
   "one": "{vehicles} voiture",
@@ -406,9 +406,9 @@
  "Untag charge": "Détacher le débit",
  "Untag — the transaction stays": "Détacher — l'opération reste",
  "Running costs{part}": "Frais d'usage{part}",
- "· {monthsOwned} months · {runningPerMonth}/mo": {
-  "one": "· {monthsOwned} mois · {runningPerMonth}/mois",
-  "other": "· {monthsOwned} mois · {runningPerMonth}/mois"
+ "· {months} months · {runningPerMonth}/mo": {
+  "one": "· {months} mois · {runningPerMonth}/mois",
+  "other": "· {months} mois · {runningPerMonth}/mois"
  },
  "Capitalised{part}": "Immobilisé{part}",
  "· kept out of spending totals": "· hors totaux de dépenses",
@@ -1113,8 +1113,6 @@
  "Holiday": "Vacances",
  "Flights": "Vols",
  "Seaview Guesthouse, 7 nights": "Maison d'hôtes Seaview, 7 nuits",
- "Meals out": "Repas au restaurant",
- "Boat trip": "Sortie en bateau",
  "Mountain weekend": "Week-end à la montagne",
  "Cabin, 2 nights": "Chalet, 2 nuits",
  "Petrol": "Essence",

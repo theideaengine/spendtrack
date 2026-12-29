@@ -25,11 +25,8 @@ export default async function IncomePage({
 
   const ov = await getIncomeOverview(session.userId, new Date(), scope);
 
-  // "What's left each month" needs the ONGOING monthly income, not the soonest payment (every ongoing
-  // stream counts, not just the largest).
-  const net = ov.streams
-    .filter((s) => !s.ended && s.cadence === "MONTHLY" && s.remainingPayments >= 2)
-    .reduce((s, x) => s + x.amount, 0);
+  // "What's left each month" needs the ONGOING monthly income, not the soonest payment.
+  const net = ov.monthlyIncome;
   const bills = ov.fixedOutgoings.filter((o) => !o.isTax);
   const taxBills = ov.fixedOutgoings.filter((o) => o.isTax);
   const maxSource = ov.bySource.reduce((m, s) => Math.max(m, s.value), 0);

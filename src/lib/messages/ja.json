@@ -357,8 +357,8 @@
   "other": "{runningCharges}件 · 支出に含まれます"
  },
  "Running · per month": "維持費 · 月平均",
- "over {monthsOwned} months owned": {
-  "other": "所有{monthsOwned}か月で計算"
+ "over {months} months of charges": {
+  "other": "支出のある{months}か月で計算"
  },
  "{vehicles} cars": {
   "other": "{vehicles}台"
@@ -391,8 +391,8 @@
  "Untag charge": "タグを外す",
  "Untag — the transaction stays": "タグを外す — 取引は残ります",
  "Running costs{part}": "維持費{part}",
- "· {monthsOwned} months · {runningPerMonth}/mo": {
-  "other": "· {monthsOwned}か月 · {runningPerMonth}/月"
+ "· {months} months · {runningPerMonth}/mo": {
+  "other": "· {months}か月 · 月{runningPerMonth}"
  },
  "Capitalised{part}": "資産計上分{part}",
  "· kept out of spending totals": "· 支出合計の対象外",
@@ -1084,8 +1084,6 @@
  "Holiday": "旅行",
  "Flights": "航空券",
  "Seaview Guesthouse, 7 nights": "Seaview Guesthouse、7泊",
- "Meals out": "外食",
- "Boat trip": "ボート遊覧",
  "Mountain weekend": "山で週末",
  "Cabin, 2 nights": "山小屋、2泊",
  "Petrol": "ガソリン",

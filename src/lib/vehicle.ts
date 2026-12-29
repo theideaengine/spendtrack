@@ -103,7 +103,9 @@ export interface VehicleSummary {
   /** capital + running. Only ever shown with both halves named beside it. */
   allIn: number;
   monthsOwned: number;
-  /** Running costs per month owned. The purchase is deliberately not in here. */
+  /** Calendar months from the first running charge to today: what the running costs really cover. */
+  monthsCharged: number;
+  /** Running costs per month charged. The purchase is deliberately not in here. */
   runningPerMonth: number;
   capitalCharges: VehicleCharge[];
   runningCharges: VehicleCharge[];
@@ -121,13 +123,17 @@ export function summariseVehicle(
   const capital = sum(capitalCharges);
   const running = sum(runningCharges);
   const owned = monthsOwned(purchaseDate, today);
+  // Statements often start long after the purchase: dividing by the months owned would understate the cost.
+  const first = runningCharges.map((c) => c.date).sort()[0] ?? today;
+  const monthsCharged = Math.max(1, (Number(today.slice(0, 4)) - Number(first.slice(0, 4))) * 12 + Number(today.slice(5, 7)) - Number(first.slice(5, 7)) + 1);
 
   return {
     capital,
     running,
     allIn: capital + running,
     monthsOwned: owned,
-    runningPerMonth: running / owned,
+    monthsCharged,
+    runningPerMonth: running / monthsCharged,
     capitalCharges,
     runningCharges,
     categories: byCategory(runningCharges),

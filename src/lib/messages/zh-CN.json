@@ -357,8 +357,8 @@
   "other": "{runningCharges} 笔扣款 · 已计入支出"
  },
  "Running · per month": "运行费用 · 每月",
- "over {monthsOwned} months owned": {
-  "other": "按持有的 {monthsOwned} 个月计"
+ "over {months} months of charges": {
+  "other": "按有支出的 {months} 个月计"
  },
  "{vehicles} cars": {
   "other": "{vehicles} 辆车"
@@ -391,8 +391,8 @@
  "Untag charge": "取消标记",
  "Untag — the transaction stays": "取消标记 — 交易保留",
  "Running costs{part}": "运行费用{part}",
- "· {monthsOwned} months · {runningPerMonth}/mo": {
-  "other": "· {monthsOwned} 个月 · {runningPerMonth}/月"
+ "· {months} months · {runningPerMonth}/mo": {
+  "other": "· {months} 个月 · 每月 {runningPerMonth}"
  },
  "Capitalised{part}": "资本化{part}",
  "· kept out of spending totals": "· 不计入支出总额",
@@ -1084,8 +1084,6 @@
  "Holiday": "度假",
  "Flights": "机票",
  "Seaview Guesthouse, 7 nights": "Seaview Guesthouse，7 晚",
- "Meals out": "外出用餐",
- "Boat trip": "乘船游览",
  "Mountain weekend": "山间周末",
  "Cabin, 2 nights": "小木屋，2 晚",
  "Petrol": "汽油",

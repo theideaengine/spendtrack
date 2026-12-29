@@ -369,9 +369,9 @@
   "other": "{runningCharges} भुगतान · आपके खर्च में"
  },
  "Running · per month": "चलाने का खर्च · हर महीने",
- "over {monthsOwned} months owned": {
-  "one": "{monthsOwned} महीने के स्वामित्व में",
-  "other": "{monthsOwned} महीनों के स्वामित्व में"
+ "over {months} months of charges": {
+  "one": "खर्च वाले {months} महीने के आधार पर",
+  "other": "खर्च वाले {months} महीनों के आधार पर"
  },
  "{vehicles} cars": {
   "one": "{vehicles} कार",
@@ -406,9 +406,9 @@
  "Untag charge": "टैग हटाएँ",
  "Untag — the transaction stays": "टैग हटाएँ — लेन-देन रहता है",
  "Running costs{part}": "चलाने का खर्च{part}",
- "· {monthsOwned} months · {runningPerMonth}/mo": {
-  "one": "· {monthsOwned} महीना · {runningPerMonth}/माह",
-  "other": "· {monthsOwned} महीने · {runningPerMonth}/माह"
+ "· {months} months · {runningPerMonth}/mo": {
+  "one": "· {months} महीना · {runningPerMonth}/महीना",
+  "other": "· {months} महीने · {runningPerMonth}/महीना"
  },
  "Capitalised{part}": "पूंजीगत{part}",
  "· kept out of spending totals": "· खर्च के जोड़ से बाहर",
@@ -1113,8 +1113,6 @@
  "Holiday": "छुट्टी",
  "Flights": "फ़्लाइट",
  "Seaview Guesthouse, 7 nights": "Seaview Guesthouse, 7 रातें",
- "Meals out": "बाहर भोजन",
- "Boat trip": "नाव की सैर",
  "Mountain weekend": "पहाड़ पर वीकेंड",
  "Cabin, 2 nights": "केबिन, 2 रातें",
  "Petrol": "पेट्रोल",
