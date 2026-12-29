@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { badId } from "@/lib/validators";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth";
-import { advanceByCadence } from "@/lib/utils";
+import { advanceByCadence, anchorDayOf } from "@/lib/utils";
 import { tr } from "@/lib/i18n";
 
 /**
@@ -45,7 +45,17 @@ export async function POST(
     return NextResponse.json({ error: tr("Already logged for this date") }, { status: 409 });
   }
 
-  const nextDate = advanceByCadence(txnDate, rule.cadence);
+  // A bill on the 31st stays on the 31st: the rule's date alone forgets that after a short month.
+  const booked =
+    rule.cadence === "WEEKLY"
+      ? []
+      : await prisma.transaction.findMany({
+          where: { userId, recurringId: rule.id },
+          orderBy: { date: "desc" },
+          take: 24,
+          select: { date: true },
+        });
+  const nextDate = advanceByCadence(txnDate, rule.cadence, anchorDayOf(txnDate, booked.map((t) => t.date)));
 
   await prisma.$transaction([
     prisma.transaction.create({

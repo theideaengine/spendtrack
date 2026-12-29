@@ -61,17 +61,35 @@ export function dec(value: { toString(): string } | null | undefined): number {
 export function formatDate(date: Date | string | null | undefined): string {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
+  // Stored dates are UTC midnight: in local time they are the day before for everyone west of Greenwich.
   return d.toLocaleDateString(locale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   });
 }
 
 export function formatDateShort(date: Date | string | null | undefined): string {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString(locale(), { day: "2-digit", month: "short" });
+  return d.toLocaleDateString(locale(), { day: "2-digit", month: "short", timeZone: "UTC" });
+}
+
+/**
+ * Whole figures that add up to the whole total: each is rounded down, and the missing units go to the ones
+ * that lost the most. Rounding every row by itself left a list one unit off the figure above it.
+ */
+export function roundToTotal(values: number[], total: number): number[] {
+  const out = values.map(Math.floor);
+  const byRest = values.map((_, i) => i).sort((a, b) => values[b] - out[b] - (values[a] - out[a]));
+  let missing = total - out.reduce((s, v) => s + v, 0);
+  for (const i of byRest) {
+    if (missing <= 0) break;
+    out[i] += 1;
+    missing -= 1;
+  }
+  return out;
 }
 
 /** First instant of the month containing `ref` (UTC, midnight). */
@@ -101,6 +119,22 @@ export function monthLabel(ref: Date = new Date()): string {
     year: "numeric",
     timeZone: "UTC",
   });
+}
+
+/**
+ * The day of month a bill falls on, when `date` is a month end that may only be a short month's stand-in
+ * (28 Feb for a bill on the 31st). `earlier` = the dates the rule was booked on before, in any order.
+ */
+export function anchorDayOf(date: Date, earlier: Date[]): number {
+  const isMonthEnd = (d: Date) => new Date(d.getTime() + 86_400_000).getUTCDate() === 1;
+  const day = date.getUTCDate();
+  if (day === 31 || !isMonthEnd(date)) return day;
+  // The newest earlier booking that was not itself cut short says which day it is.
+  const known = [...earlier]
+    .filter((d) => d < date)
+    .sort((a, b) => b.getTime() - a.getTime())
+    .find((d) => d.getUTCDate() === 31 || !isMonthEnd(d));
+  return known && known.getUTCDate() > day ? known.getUTCDate() : day;
 }
 
 /**

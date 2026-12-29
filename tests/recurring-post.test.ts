@@ -9,7 +9,7 @@ import { NextRequest } from "next/server";
 
 const db = vi.hoisted(() => ({
   recurringRule: { findFirst: vi.fn(), update: vi.fn() },
-  transaction: { findFirst: vi.fn(), create: vi.fn() },
+  transaction: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn() },
   $transaction: vi.fn(),
 }));
 const auth = vi.hoisted(() => ({ requireUserId: vi.fn() }));
@@ -42,6 +42,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   auth.requireUserId.mockResolvedValue("u1");
   db.transaction.findFirst.mockResolvedValue(null);
+  db.transaction.findMany.mockResolvedValue([]);
   db.transaction.create.mockImplementation((args) => args);
   db.recurringRule.update.mockImplementation((args) => args);
   db.$transaction.mockResolvedValue([]);
@@ -69,6 +70,21 @@ describe("POST /api/recurring/[id]/post", () => {
     );
     const res = await POST(req(), ctx);
     expect((await res.json()).nextDate.slice(0, 10)).toBe("2031-02-28");
+  });
+
+  it("goes back to the 31st after February", async () => {
+    db.recurringRule.findFirst.mockResolvedValue(rule({ nextDate: new Date("2031-02-28T00:00:00Z"), endDate: null }));
+    db.transaction.findMany.mockResolvedValue([{ date: new Date("2031-01-31T00:00:00Z") }]);
+    const res = await POST(req(), ctx);
+    expect((await res.json()).nextDate.slice(0, 10)).toBe("2031-03-31");
+  });
+
+  it("keeps a bill of the 28th on the 28th, and one of the 30th on the 30th", async () => {
+    for (const [last, want] of [["2031-01-28", "2031-03-28"], ["2031-01-30", "2031-03-30"]]) {
+      db.recurringRule.findFirst.mockResolvedValue(rule({ nextDate: new Date("2031-02-28T00:00:00Z"), endDate: null }));
+      db.transaction.findMany.mockResolvedValue([{ date: new Date(`${last}T00:00:00Z`) }]);
+      expect((await (await POST(req(), ctx)).json()).nextDate.slice(0, 10)).toBe(want);
+    }
   });
 
   it("refuses a rule that has ended", async () => {
