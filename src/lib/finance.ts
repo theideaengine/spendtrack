@@ -3,6 +3,7 @@ import { storedInMain, toEur, toMain } from "./currency";
 import { ensureFxRates } from "./fx";
 import { inScope, type Scope } from "./scope";
 import { expandSplits } from "./splits";
+import { inEveryLanguage } from "./language";
 import {
   dec,
   monthStart,
@@ -1476,6 +1477,8 @@ export async function getBusinessOverview(
   const isRefund = makeIsRefund(groupById);
   const isReversal = makeIsIncomeReversal(groupById);
   const setAside = new Map<string, number>();
+  // The default category is stored in the language of the day it was made.
+  const transferNames = new Set(inEveryLanguage("Transfers"));
   const excluded = new Set(cats.filter((c) => c.excludeFromTotals).map((c) => c.id));
   const acctById = new Map(accounts.map((a) => [a.id, a]));
 
@@ -1510,11 +1513,11 @@ export async function getBusinessOverview(
       // Transfers = own-account movement. Any OTHER excluded category (the
       // capitalised car, the flat-sale proceeds) is real money kept out of the
       // P&L on purpose — listed separately so the page can say what was left out.
-      if (cat && cat.name !== "Transfers") {
+      if (cat && !transferNames.has(cat.name)) {
         const k = `${t.type}|${cat.name}`;
         setAside.set(k, (setAside.get(k) ?? 0) + eur);
       } else {
-        transfersYtd += eur;
+        transfersYtd += t.type === "INCOME" ? eur : -eur; // the net: what came in less what went out
       }
       continue; // never turnover, never spend
     }

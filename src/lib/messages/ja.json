@@ -75,7 +75,7 @@
  },
  "Latest": "最新",
  "choose a category": "カテゴリを選択",
- "over {budget}": "{budget}超過",
+ "over by {amount}": "{amount}超過",
  "of {budget}": "予算 {budget}",
  "{category}: {spent} of {budget} budget": "{category}：予算{budget}のうち{spent}使用",
  "Where your money goes": "お金の使いみち",
@@ -133,11 +133,12 @@
  "Last {rolling} months": "過去{rolling}か月",
  "Spent in the last {n} months": "過去{n}か月の支出",
  "Spent in {year}": "{year}年の支出",
- "{totalExpense} / month over {months} months": {
-  "other": "{months}か月で月平均{totalExpense}"
+ "{totalExpense} / month over {months} full months": {
+  "other": "終了した{months}か月で月平均{totalExpense}"
  },
  "Without taxes": "税金を除く",
  "{taxTotal} tax · {noTax} / month": "税金 {taxTotal} · 月 {noTax}",
+ "{taxTotal} tax": "税金 {taxTotal}",
  "net {x}{totalIncome}": "純額 {x}{totalIncome}",
  "Income vs expense": "収入と支出",
  "Total: +{totalIncome} / −{totalExpense}": "合計：+{totalIncome} / −{totalExpense}",
@@ -333,6 +334,7 @@
  "Savings (20%)": "貯蓄（20%）",
  "{idle} more with no cap and nothing spent": "上限も支出もないものが他に{idle}件",
  "Set a monthly cap per category. Leave it empty for no limit. A bar turns orange when you go over.": "カテゴリごとに月の上限を設定します。空欄は上限なしです。超えるとバーがオレンジになります。",
+ "Budgets are counted on the {tab} tab only.": "予算は「{tab}」タブでのみ適用されます。",
  "· {days}d ago": "· {days}日前",
  "Purchase price must be greater than 0": "購入価格は0より大きくしてください",
  "Sale price must be greater than 0": "売却価格は0より大きくしてください",
@@ -1018,7 +1020,7 @@
  "{trips} trips · ≈{mainCurrency}": {
   "other": "出張{trips}件 · ≈{mainCurrency}"
  },
- "Paid back by others": "他者から返金済み",
+ "Reimbursable by others": "他者が返金する分",
  "Claimed back": "申請済み",
  "Still to claim": "未申請",
  "{outstandingEur} still to claim": "未申請 {outstandingEur}",
@@ -1035,7 +1037,7 @@
  "{costs} cost lines": {
   "other": "費用行{costs}件"
  },
- "Paid back": "返金済み",
+ "Reimbursable": "返金対象",
  "Yours": "自己分",
  "No costs yet. Add the first leg.": "費用はまだありません。最初の区間を追加してください。",
  "Others {part}": "他者 {part}",

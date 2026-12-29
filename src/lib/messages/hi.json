@@ -80,7 +80,7 @@
  },
  "Latest": "नवीनतम",
  "choose a category": "श्रेणी चुनें",
- "over {budget}": "{budget} से ज़्यादा",
+ "over by {amount}": "{amount} ज़्यादा",
  "of {budget}": "{budget} में से",
  "{category}: {spent} of {budget} budget": "{category}: {budget} के बजट में से {spent}",
  "Where your money goes": "आपका पैसा कहाँ जाता है",
@@ -139,12 +139,13 @@
  "Last {rolling} months": "पिछले {rolling} महीने",
  "Spent in the last {n} months": "पिछले {n} महीनों में खर्च",
  "Spent in {year}": "{year} में खर्च",
- "{totalExpense} / month over {months} months": {
-  "one": "{months} महीने में {totalExpense} / महीना",
-  "other": "{months} महीनों में {totalExpense} / महीना"
+ "{totalExpense} / month over {months} full months": {
+  "one": "{months} पूरे महीने में {totalExpense} / महीना",
+  "other": "{months} पूरे महीनों में {totalExpense} / महीना"
  },
  "Without taxes": "टैक्स के बिना",
  "{taxTotal} tax · {noTax} / month": "{taxTotal} टैक्स · {noTax} / महीना",
+ "{taxTotal} tax": "{taxTotal} टैक्स",
  "net {x}{totalIncome}": "शुद्ध {x}{totalIncome}",
  "Income vs expense": "आय बनाम खर्च",
  "Total: +{totalIncome} / −{totalExpense}": "कुल: +{totalIncome} / −{totalExpense}",
@@ -343,6 +344,7 @@
  "Savings (20%)": "बचत (20%)",
  "{idle} more with no cap and nothing spent": "{idle} और जिनकी कोई सीमा नहीं और कुछ खर्च नहीं",
  "Set a monthly cap per category. Leave it empty for no limit. A bar turns orange when you go over.": "हर श्रेणी की मासिक सीमा तय करें। कोई सीमा न चाहें तो खाली छोड़ें। सीमा पार होने पर पट्टी नारंगी हो जाती है।",
+ "Budgets are counted on the {tab} tab only.": "बजट केवल {tab} टैब पर गिने जाते हैं।",
  "· {days}d ago": "· {days} दिन पहले",
  "Purchase price must be greater than 0": "खरीद कीमत 0 से ज़्यादा होनी चाहिए",
  "Sale price must be greater than 0": "बिक्री कीमत 0 से ज़्यादा होनी चाहिए",
@@ -1046,7 +1048,7 @@
   "one": "{trips} यात्रा · ≈{mainCurrency}",
   "other": "{trips} यात्राएँ · ≈{mainCurrency}"
  },
- "Paid back by others": "दूसरों से वापस मिला",
+ "Reimbursable by others": "दूसरों से वापस मिलने योग्य",
  "Claimed back": "दावा किया गया",
  "Still to claim": "दावा करना बाकी",
  "{outstandingEur} still to claim": "{outstandingEur} का दावा बाकी",
@@ -1064,7 +1066,7 @@
   "one": "{costs} खर्च पंक्ति",
   "other": "{costs} खर्च पंक्तियाँ"
  },
- "Paid back": "वापस मिला",
+ "Reimbursable": "वापसी योग्य",
  "Yours": "आपका",
  "No costs yet. Add the first leg.": "अभी कोई खर्च नहीं। पहला चरण जोड़ें।",
  "Others {part}": "दूसरे {part}",

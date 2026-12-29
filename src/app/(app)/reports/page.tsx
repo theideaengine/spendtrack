@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import {
   defaultDashboardMonth,
   getMonthlyTrend,
+  periodDate,
   periodWhere,
   scopeAccountFilter,
   type Scope,
@@ -12,7 +13,7 @@ import {
 import { ScopeTabs, parseScope, scopeLabel } from "@/components/ScopeTabs";
 import { mainCurrency, toMain } from "@/lib/currency";
 import { ensureFxRates } from "@/lib/fx";
-import { formatMoney, dec, addMonthsUTC, nextMonthStart } from "@/lib/utils";
+import { formatMoney, dec, addMonthsUTC, fullMonths, monthStart, nextMonthStart } from "@/lib/utils";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { CategoryDonut } from "@/components/charts/CategoryDonut";
 import { CashflowSankey } from "@/components/charts/CashflowSankey";
@@ -71,7 +72,7 @@ export default async function ReportsPage({
     prisma.transaction.findMany({
       where: { userId, ...acctWhere, ...periodWhere(start, end) },
       // A split row arrives as one row per part, each with its own category.
-      select: { amount: true, currency: true, date: true, categoryId: true, type: true, splits: { select: { amount: true, categoryId: true } } },
+      select: { amount: true, currency: true, date: true, accrualDate: true, categoryId: true, type: true, splits: { select: { amount: true, categoryId: true } } },
     }).then(expandSplits),
   ]);
 
@@ -82,6 +83,9 @@ export default async function ReportsPage({
   // subtracts. Real income is skipped, and so is pay handed back (an EXPENSE in an
   // income category) — that is less income, not spending.
   const spentByCat = new Map<string, number>();
+  // What the running month holds so far: in the totals, but not in the per-month figure.
+  const unfinished = new Map<string, number>();
+  const thisMonth = monthStart(new Date());
   let totalIncome = 0;
   for (const t of txns) {
     if (t.categoryId && excluded.has(t.categoryId)) continue;
@@ -94,8 +98,10 @@ export default async function ReportsPage({
       }
       const key = t.categoryId ?? "__uncat__";
       spentByCat.set(key, (spentByCat.get(key) ?? 0) + eur);
+      if (periodDate(t) >= thisMonth) unfinished.set(key, (unfinished.get(key) ?? 0) + eur);
     } else if (t.categoryId && g != null && g !== "INCOME") {
       spentByCat.set(t.categoryId, (spentByCat.get(t.categoryId) ?? 0) - eur);
+      if (periodDate(t) >= thisMonth) unfinished.set(t.categoryId, (unfinished.get(t.categoryId) ?? 0) - eur);
     } else {
       totalIncome += eur; // real income, categorised or not — same rule as the trend
     }
@@ -115,6 +121,10 @@ export default async function ReportsPage({
   const taxId = categories.find((c) => (c.name === "Tax" || c.name === tr("Tax")))?.id;
   const taxTotal = taxId ? Math.max(0, spentByCat.get(taxId) ?? 0) : 0;
   const noTax = totalExpense - taxTotal;
+  const full = fullMonths(start, months);
+  const unfinishedTotal = [...unfinished.values()].reduce((s, v) => s + v, 0);
+  const perMonth = full > 0 ? (totalExpense - unfinishedTotal) / full : 0;
+  const noTaxPerMonth = full > 0 ? perMonth - (taxTotal - (taxId ? (unfinished.get(taxId) ?? 0) : 0)) / full : 0;
 
   // The same rows, same window and same exclusions, drawn as a flow.
   const sankey = buildSankey(
@@ -159,7 +169,7 @@ export default async function ReportsPage({
         <div>
           <span className="text-sm text-ink-soft">{year == null ? tr("Spent in the last {n} months", { n: rolling }) : tr("Spent in {year}", { year })}</span>
           <div className="text-2xl font-semibold tabular-nums">{formatMoney(totalExpense)}</div>
-          <span className="text-xs text-ink-muted">{trnx("{totalExpense} / month over {months} month", "{totalExpense} / month over {months} months", months, { totalExpense: formatMoney(totalExpense / months), months })}</span>
+          {full > 0 && <span className="text-xs text-ink-muted">{trnx("{totalExpense} / month over {months} full month", "{totalExpense} / month over {months} full months", full, { totalExpense: formatMoney(perMonth), months: full })}</span>}
         </div>
         {taxTotal > 0 && (
           <>
@@ -167,7 +177,7 @@ export default async function ReportsPage({
         <div>
           <span className="text-sm text-ink-soft">{tr("Without taxes")}</span>
           <div className="text-2xl font-semibold tabular-nums text-accent-green">{formatMoney(noTax)}</div>
-          <span className="text-xs text-ink-muted">{trx("{taxTotal} tax · {noTax} / month", { taxTotal: formatMoney(taxTotal), noTax: formatMoney(noTax / months) })}</span>
+          <span className="text-xs text-ink-muted">{full > 0 ? trx("{taxTotal} tax · {noTax} / month", { taxTotal: formatMoney(taxTotal), noTax: formatMoney(noTaxPerMonth) }) : trx("{taxTotal} tax", { taxTotal: formatMoney(taxTotal) })}</span>
         </div>
           </>
         )}

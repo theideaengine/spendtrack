@@ -80,7 +80,7 @@
  },
  "Latest": "Ultimi",
  "choose a category": "scegli una categoria",
- "over {budget}": "oltre {budget}",
+ "over by {amount}": "sforato di {amount}",
  "of {budget}": "di {budget}",
  "{category}: {spent} of {budget} budget": "{category}: {spent} di {budget} di budget",
  "Where your money goes": "Dove vanno i tuoi soldi",
@@ -139,12 +139,13 @@
  "Last {rolling} months": "Ultimi {rolling} mesi",
  "Spent in the last {n} months": "Speso negli ultimi {n} mesi",
  "Spent in {year}": "Speso nel {year}",
- "{totalExpense} / month over {months} months": {
-  "one": "{totalExpense} / mese su {months} mese",
-  "other": "{totalExpense} / mese su {months} mesi"
+ "{totalExpense} / month over {months} full months": {
+  "one": "{totalExpense} / mese su {months} mese intero",
+  "other": "{totalExpense} / mese su {months} mesi interi"
  },
  "Without taxes": "Senza imposte",
  "{taxTotal} tax · {noTax} / month": "{taxTotal} di imposte · {noTax} / mese",
+ "{taxTotal} tax": "{taxTotal} di imposte",
  "net {x}{totalIncome}": "netto {x}{totalIncome}",
  "Income vs expense": "Entrate e spese",
  "Total: +{totalIncome} / −{totalExpense}": "Totale: +{totalIncome} / −{totalExpense}",
@@ -343,6 +344,7 @@
  "Savings (20%)": "Risparmi (20%)",
  "{idle} more with no cap and nothing spent": "altre {idle} senza limite e senza spese",
  "Set a monthly cap per category. Leave it empty for no limit. A bar turns orange when you go over.": "Imposta un limite mensile per categoria. Lascia vuoto per non avere limiti. La barra diventa arancione se lo superi.",
+ "Budgets are counted on the {tab} tab only.": "I budget valgono solo nella scheda {tab}.",
  "· {days}d ago": "· {days} g fa",
  "Purchase price must be greater than 0": "Il prezzo di acquisto deve essere maggiore di 0",
  "Sale price must be greater than 0": "Il prezzo di vendita deve essere maggiore di 0",
@@ -1046,7 +1048,7 @@
   "one": "{trips} viaggio · ≈{mainCurrency}",
   "other": "{trips} viaggi · ≈{mainCurrency}"
  },
- "Paid back by others": "Rimborsato da altri",
+ "Reimbursable by others": "Rimborsabile da altri",
  "Claimed back": "Richiesto",
  "Still to claim": "Ancora da richiedere",
  "{outstandingEur} still to claim": "{outstandingEur} ancora da richiedere",
@@ -1064,7 +1066,7 @@
   "one": "{costs} voce di costo",
   "other": "{costs} voci di costo"
  },
- "Paid back": "Rimborsato",
+ "Reimbursable": "Rimborsabile",
  "Yours": "A tuo carico",
  "No costs yet. Add the first leg.": "Ancora nessun costo. Aggiungi la prima tratta.",
  "Others {part}": "Altri {part}",

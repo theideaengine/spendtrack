@@ -5,14 +5,15 @@ import { MonthBars } from "@/components/MonthBars";
 import { MonthPicker } from "@/components/MonthPicker";
 import { ScopeTabs, parseScope } from "@/components/ScopeTabs";
 import { getSession } from "@/lib/auth";
-import { getDashboard, getMonthlyTrend, latestTxnMonth, type CategorySlice, type Scope } from "@/lib/finance";
+import { getCompanies, getDashboard, getMonthlyTrend, latestTxnMonth, type CategorySlice, type Scope } from "@/lib/finance";
 import { ecbRefreshState } from "@/lib/fx";
 import { getGoals } from "@/lib/goals-data";
 import { getBalanceRows, getRecurringStatuses } from "@/lib/money-data";
-import { getUsual } from "@/lib/overview";
+import { getUsual, overUsual } from "@/lib/overview";
+import { budgetsApply } from "@/lib/scope";
 import { getUnusual } from "@/lib/unusual-data";
 import { statusSummary } from "@/lib/recurring-status";
-import { cn, formatAmount, formatDate, formatMoney, monthLabel } from "@/lib/utils";
+import { cn, formatAmount, formatDate, formatMoney, monthLabel, roundToTotal } from "@/lib/utils";
 import { tr, trx, trn, mark } from "@/lib/i18n";
 import { monthName } from "@/lib/labels";
 import { inEveryLanguage } from "@/lib/language";
@@ -54,7 +55,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const now = new Date();
   const running = month === now.toISOString().slice(0, 7);
 
-  const [d, cmp, trend, statuses, goals, balances, unusual] = await Promise.all([
+  const [d, cmp, trend, statuses, goals, balances, unusual, companies] = await Promise.all([
     getDashboard(userId, ref, scope),
     getUsual(userId, ref, running ? now.getUTCDate() : 31, scope),
     getMonthlyTrend(userId, 12, scope, ref),
@@ -62,20 +63,29 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     getGoals(userId),
     getBalanceRows(userId),
     getUnusual(userId, ref, scope),
+    getCompanies(userId),
   ]);
   const fx = ecbRefreshState();
   const name = monthName(ref.getUTCMonth(), "long");
-  const over = cmp.usual == null ? null : d.spent - cmp.usual;
+  const over = overUsual(cmp);
+  const capped = budgetsApply(scope, companies);
   const left = d.totalBudget - d.spent;
-  const spend = d.categories.filter((c) => c.group !== "INCOME" && Math.abs(c.spent) >= 0.005).sort((a, b) => b.spent - a.spent);
-  const shown = spend.slice(0, 7);
+  const spend = d.categories
+    .filter((c) => c.group !== "INCOME" && Math.abs(c.spent) >= 0.005)
+    .sort((a, b) => b.spent - a.spent)
+    .map((c) => (capped ? c : { ...c, budget: null }));
   const rest = spend.slice(7).reduce((n, c) => n + c.spent, 0);
+  // The rows, the "smaller" line and the pins add up to the headline.
+  const parts = spend.slice(0, 7).map((c) => c.spent);
+  if (Math.abs(rest) >= 0.5) parts.push(rest);
+  const rounded = roundToTotal(parts, Math.round(d.spent));
+  const shown = spend.slice(0, 7).map((c, i) => ({ ...c, rounded: rounded[i] }));
   const missed = statusSummary(Object.values(statuses)).missed;
   const ahead = d.upcoming.filter((u) => u.daysUntil >= 0);
   const late = d.upcoming.length - ahead.length;
   const pins = PINS.flatMap((p) => {
     const c = spend.find((x) => p.match.test(x.name) || inEveryLanguage(p.category).includes(x.name));
-    return c && c.spent > 0 ? [{ ...p, name: c.name, amount: c.spent }] : [];
+    return c && c.spent > 0 ? [{ ...p, name: c.name, amount: shown.find((s) => s.id === c.id)?.rounded ?? c.spent }] : [];
   });
   const query = `month=${month}`;
   // The biggest thing out of the ordinary; the transactions page has the rest.
@@ -107,7 +117,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                     {over > 0 ? tr("{amount} over usual.", { amount: whole(over) }) : tr("{amount} under usual.", { amount: whole(over) })}
                   </span>
                 )}
-                {d.hasBudget && <span className="block">{left >= 0 ? tr("{left} to go.", { left: whole(left) }) : tr("{left} over budget.", { left: whole(left) })}</span>}
+                {capped && d.hasBudget && <span className="block">{left >= 0 ? tr("{left} to go.", { left: whole(left) }) : tr("{left} over budget.", { left: whole(left) })}</span>}
               </h1>
               <p className="mt-4 mb-5 max-w-[34em] leading-relaxed text-ink-soft">
                 {running ? tr("This is {month} up to today.", { month: name }) : tr("This is {month} {year}.", { month: name, year: ref.getUTCFullYear() })}{" "}
@@ -126,7 +136,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                     {oddText}
                   </Link>
                 )}{" "}
-                {!d.hasBudget && (
+                {capped && !d.hasBudget && (
                   <Link href="/budgets" className="text-ink-soft underline underline-offset-4">
                     {tr("Set a budget to see what is left.")}
                   </Link>
@@ -156,7 +166,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             {Math.abs(rest) >= 0.5 && (
               <p className="mt-2 flex justify-between text-sm text-ink-muted">
                 <span>{tr("{n} smaller", { n: spend.length - 7 })}</span>
-                <span className="tabular-nums">{whole(rest)}</span>
+                <span className="tabular-nums">{whole(rounded[shown.length])}</span>
               </p>
             )}
           </Card>
@@ -258,7 +268,7 @@ function Card({ title, href, link, className, children }: { title: string; href:
 }
 
 /** One bar per category. The scale ends at the biggest amount or budget, except when one cost (the rent) dwarfs the rest. */
-function CategoryBars({ list }: { list: CategorySlice[] }) {
+function CategoryBars({ list }: { list: (CategorySlice & { rounded: number })[] }) {
   const tops = list.map((c) => Math.max(c.spent, c.budget ?? 0)).sort((a, b) => b - a);
   const max = tops.length > 2 && tops[0] > 2 * tops[1] ? tops[1] : tops[0] || 1;
   const w = (n: number) => `${Math.min(100, Math.max(0, (n / max) * 100))}%`;
@@ -270,13 +280,13 @@ function CategoryBars({ list }: { list: CategorySlice[] }) {
           <li key={c.id} className="grid grid-cols-[minmax(0,6.6rem)_1fr_auto] items-center gap-3 py-2 text-[15px]">
             <span className="min-w-0 leading-tight">
               <span className="block truncate">{c.name}</span>
-              {c.budget != null && c.budget > 0 && <small className={cn("text-xs", over ? "font-semibold text-coral" : "text-ink-muted")}>{over ? tr("over {budget}", { budget: whole(c.budget) }) : tr("of {budget}", { budget: whole(c.budget) })}</small>}
+              {c.budget != null && c.budget > 0 && <small className={cn("text-xs", over ? "font-semibold text-coral" : "text-ink-muted")}>{over ? tr("over by {amount}", { amount: whole(c.spent - c.budget) }) : tr("of {budget}", { budget: whole(c.budget) })}</small>}
             </span>
             <span className="track" title={c.budget ? tr("{category}: {spent} of {budget} budget", { category: c.name, spent: formatMoney(c.spent), budget: formatMoney(c.budget) }) : `${c.name}: ${formatMoney(c.spent)}`}>
               <i className={over ? "over" : undefined} style={{ width: w(c.spent) }} />
               {c.budget != null && c.budget > 0 && c.budget <= max && <u style={{ left: `calc(${w(c.budget)} - 2px)` }} />}
             </span>
-            <span className="min-w-[3.6rem] text-right font-semibold tabular-nums">{c.spent < 0 ? "+" : ""}{whole(c.spent)}</span>
+            <span className="min-w-[3.6rem] text-right font-semibold tabular-nums">{c.spent < 0 ? "+" : ""}{whole(c.rounded)}</span>
           </li>
         );
       })}

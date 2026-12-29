@@ -90,7 +90,7 @@
  },
  "Latest": "Последние",
  "choose a category": "выберите категорию",
- "over {budget}": "сверх {budget}",
+ "over by {amount}": "перерасход {amount}",
  "of {budget}": "из {budget}",
  "{category}: {spent} of {budget} budget": "{category}: {spent} из бюджета {budget}",
  "Where your money goes": "Куда уходят ваши деньги",
@@ -151,14 +151,15 @@
  "Last {rolling} months": "Последние {rolling} мес.",
  "Spent in the last {n} months": "Потрачено за последние {n} мес.",
  "Spent in {year}": "Потрачено в {year}",
- "{totalExpense} / month over {months} months": {
-  "one": "{totalExpense} в месяц за {months} месяц",
-  "few": "{totalExpense} в месяц за {months} месяца",
-  "many": "{totalExpense} в месяц за {months} месяцев",
-  "other": "{totalExpense} в месяц за {months} месяца"
+ "{totalExpense} / month over {months} full months": {
+  "one": "{totalExpense} в месяц за {months} полный месяц",
+  "few": "{totalExpense} в месяц за {months} полных месяца",
+  "many": "{totalExpense} в месяц за {months} полных месяцев",
+  "other": "{totalExpense} в месяц за {months} полного месяца"
  },
  "Without taxes": "Без налогов",
  "{taxTotal} tax · {noTax} / month": "{taxTotal} налогов · {noTax} / месяц",
+ "{taxTotal} tax": "{taxTotal} налогов",
  "net {x}{totalIncome}": "итог {x}{totalIncome}",
  "Income vs expense": "Доходы и расходы",
  "Total: +{totalIncome} / −{totalExpense}": "Всего: +{totalIncome} / −{totalExpense}",
@@ -363,6 +364,7 @@
  "Savings (20%)": "Сбережения (20%)",
  "{idle} more with no cap and nothing spent": "Ещё {idle} без лимита и без трат",
  "Set a monthly cap per category. Leave it empty for no limit. A bar turns orange when you go over.": "Задайте месячный лимит для категории. Оставьте поле пустым, если лимит не нужен. При превышении полоса становится оранжевой.",
+ "Budgets are counted on the {tab} tab only.": "Бюджеты учитываются только на вкладке «{tab}».",
  "· {days}d ago": "· {days} дн. назад",
  "Purchase price must be greater than 0": "Цена покупки должна быть больше 0",
  "Sale price must be greater than 0": "Цена продажи должна быть больше 0",
@@ -1102,7 +1104,7 @@
   "many": "{trips} поездок · ≈{mainCurrency}",
   "other": "{trips} поездки · ≈{mainCurrency}"
  },
- "Paid back by others": "Вернули другие",
+ "Reimbursable by others": "Возмещают другие",
  "Claimed back": "Уже заявлено",
  "Still to claim": "Осталось заявить",
  "{outstandingEur} still to claim": "ещё заявить {outstandingEur}",
@@ -1122,7 +1124,7 @@
   "many": "{costs} строк расходов",
   "other": "{costs} строки расходов"
  },
- "Paid back": "Возмещено",
+ "Reimbursable": "Возмещаемое",
  "Yours": "Ваше",
  "No costs yet. Add the first leg.": "Расходов пока нет. Добавьте первый участок пути.",
  "Others {part}": "Другие {part}",

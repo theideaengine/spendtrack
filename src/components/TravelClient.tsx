@@ -429,7 +429,7 @@ export function TravelClient({ trips }: { trips: TripFull[] }) {
             <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-sea/10 text-sea">
               <Banknote size={16} />
             </span>
-            <p className="text-sm text-ink-soft">{tr("Paid back by others")}</p>
+            <p className="text-sm text-ink-soft">{tr("Reimbursable by others")}</p>
           </div>
           <p className="text-2xl font-semibold text-sea">
             {formatMoney(reimbEur)}
@@ -626,7 +626,7 @@ export function TravelClient({ trips }: { trips: TripFull[] }) {
                           )}
                         >
                           {c.reimbursable
-                            ? tr("Paid back")
+                            ? tr("Reimbursable")
                             : tr("Yours")}
                         </Badge>
                         <Badge className={COST_STATUS_CLASS[c.status]}>

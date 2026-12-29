@@ -33,6 +33,9 @@ export function compareWithUsual({ rows, month, day }: UsualInput): { spent: num
   return { spent: until(month, day), usual: before.length < MIN_MONTHS ? null : median(before.map((m) => until(m, day))) };
 }
 
+/** How far over (+) or under (-) a usual month, both sides counted up to the same day. */
+export const overUsual = ({ spent, usual }: { spent: number; usual: number | null }): number | null => (usual == null ? null : spent - usual);
+
 /** `day` = today's day in the running month, 31 for a finished month. */
 export async function getUsual(userId: string, ref: Date, day: number, scope: Scope) {
   await ensureFxRates();

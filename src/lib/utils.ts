@@ -106,6 +106,12 @@ export function addMonthsUTC(ref: Date, months: number): Date {
   return new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth() + months, 1));
 }
 
+/** How many of the `months` months from `start` are over: the running month is not a full one. */
+export function fullMonths(start: Date, months: number, now: Date = new Date()): number {
+  const before = (now.getUTCFullYear() - start.getUTCFullYear()) * 12 + now.getUTCMonth() - start.getUTCMonth();
+  return Math.max(0, Math.min(months, before));
+}
+
 export function daysInMonth(ref: Date = new Date()): number {
   return new Date(
     Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth() + 1, 0),

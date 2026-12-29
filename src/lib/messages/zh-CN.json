@@ -75,7 +75,7 @@
  },
  "Latest": "最新",
  "choose a category": "选择分类",
- "over {budget}": "超出 {budget}",
+ "over by {amount}": "超支 {amount}",
  "of {budget}": "共 {budget}",
  "{category}: {spent} of {budget} budget": "{category}：已花 {spent}，预算 {budget}",
  "Where your money goes": "你的钱花在哪里",
@@ -133,11 +133,12 @@
  "Last {rolling} months": "最近 {rolling} 个月",
  "Spent in the last {n} months": "最近 {n} 个月支出",
  "Spent in {year}": "{year} 年支出",
- "{totalExpense} / month over {months} months": {
-  "other": "{months} 个月平均每月 {totalExpense}"
+ "{totalExpense} / month over {months} full months": {
+  "other": "{months} 个完整月份平均每月 {totalExpense}"
  },
  "Without taxes": "不含税款",
  "{taxTotal} tax · {noTax} / month": "税款 {taxTotal} · 每月 {noTax}",
+ "{taxTotal} tax": "税款 {taxTotal}",
  "net {x}{totalIncome}": "净额 {x}{totalIncome}",
  "Income vs expense": "收入与支出",
  "Total: +{totalIncome} / −{totalExpense}": "合计：+{totalIncome} / −{totalExpense}",
@@ -333,6 +334,7 @@
  "Savings (20%)": "储蓄（20%）",
  "{idle} more with no cap and nothing spent": "另有 {idle} 个没有限额且无支出",
  "Set a monthly cap per category. Leave it empty for no limit. A bar turns orange when you go over.": "为每个分类设置每月限额。留空表示不限。超出时进度条变橙色。",
+ "Budgets are counted on the {tab} tab only.": "预算只在“{tab}”标签页中计算。",
  "· {days}d ago": "· {days} 天前",
  "Purchase price must be greater than 0": "购买价格必须大于 0",
  "Sale price must be greater than 0": "售价必须大于 0",
@@ -1018,7 +1020,7 @@
  "{trips} trips · ≈{mainCurrency}": {
   "other": "{trips} 次行程 · ≈{mainCurrency}"
  },
- "Paid back by others": "他人已还",
+ "Reimbursable by others": "可由他人报销",
  "Claimed back": "已申请报销",
  "Still to claim": "待申请",
  "{outstandingEur} still to claim": "{outstandingEur} 待申请",
@@ -1035,7 +1037,7 @@
  "{costs} cost lines": {
   "other": "{costs} 条费用记录"
  },
- "Paid back": "已还款",
+ "Reimbursable": "可报销",
  "Yours": "你的",
  "No costs yet. Add the first leg.": "还没有费用。添加第一段行程。",
  "Others {part}": "他人 {part}",

@@ -18,7 +18,7 @@ function paceColor(pct: number | null): string {
   return pct != null && pct > 1.0005 ? "#ffa88c" : "#eef5fa"; // orange only when really over
 }
 
-function BudgetRow({ slice }: { slice: CategorySlice }) {
+function BudgetRow({ slice, capped }: { slice: CategorySlice; capped: boolean }) {
   const router = useRouter();
   const [value, setValue] = useState(
     slice.budget == null ? "" : String(slice.budget),
@@ -70,36 +70,42 @@ function BudgetRow({ slice }: { slice: CategorySlice }) {
           <span className="text-sm tabular-nums text-ink-soft">
             {formatMoney(slice.spent)}
           </span>
-          <span className="text-ink-muted">/</span>
-          <div className="flex items-center gap-1">
-            <span className="text-ink-muted text-sm">{mainCurrency()}</span>
-            <input
-              type="number"
-              min="0"
-              step="10"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              onBlur={save}
-              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-              placeholder="—"
-              className="w-20 bg-ink/[0.04] border border-line rounded-md px-2 py-1 text-sm text-right tabular-nums focus:outline-none focus:border-accent-green"
-            />
-            <span className="w-4">
-              {busy ? (
-                <span className="text-ink-muted text-xs">…</span>
-              ) : saved ? (
-                <Check size={14} className="text-accent-green" />
-              ) : null}
-            </span>
-          </div>
+          {capped && (
+            <>
+              <span className="text-ink-muted">/</span>
+              <div className="flex items-center gap-1">
+                <span className="text-ink-muted text-sm">{mainCurrency()}</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="10"
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  onBlur={save}
+                  onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                  placeholder="—"
+                  className="w-20 bg-ink/[0.04] border border-line rounded-md px-2 py-1 text-sm text-right tabular-nums focus:outline-none focus:border-accent-green"
+                />
+                <span className="w-4">
+                  {busy ? (
+                    <span className="text-ink-muted text-xs">…</span>
+                  ) : saved ? (
+                    <Check size={14} className="text-accent-green" />
+                  ) : null}
+                </span>
+              </div>
+            </>
+          )}
         </div>
       </div>
-      <div className="h-2 rounded-full bg-ink/[0.04] overflow-hidden">
-        <div
-          className="h-full rounded-full transition-[width]"
-          style={{ width: `${fill}%`, background: paceColor(pct) }}
-        />
-      </div>
+      {capped && (
+        <div className="h-2 rounded-full bg-ink/[0.04] overflow-hidden">
+          <div
+            className="h-full rounded-full transition-[width]"
+            style={{ width: `${fill}%`, background: paceColor(pct) }}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -141,9 +147,12 @@ function SplitBar({
 export function BudgetsClient({
   categories,
   income,
+  capped,
 }: {
   categories: CategorySlice[];
   income: number;
+  /** False on a tab with business accounts: the household caps do not apply there. */
+  capped: boolean;
 }) {
   const spend = categories.filter((c) => c.group !== "INCOME");
   const totalBudget = spend.reduce((s, c) => s + (c.budget ?? 0), 0);
@@ -161,27 +170,31 @@ export function BudgetsClient({
     <div className="space-y-4">
       {/* Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="card p-5">
-          <div className="text-sm text-ink-soft mb-1">{tr("Total budget")}</div>
-          <div className="text-2xl font-semibold">{formatMoney(totalBudget)}</div>
-        </div>
+        {capped && (
+          <div className="card p-5">
+            <div className="text-sm text-ink-soft mb-1">{tr("Total budget")}</div>
+            <div className="text-2xl font-semibold">{formatMoney(totalBudget)}</div>
+          </div>
+        )}
         <div className="card p-5">
           <div className="text-sm text-ink-soft mb-1">{tr("Spent this month")}</div>
           <div className="text-2xl font-semibold text-accent-orange">
             {formatMoney(totalSpent)}
           </div>
         </div>
-        <div className="card p-5">
-          <div className="text-sm text-ink-soft mb-1">{tr("Remaining")}</div>
-          <div
-            className={cn(
-              "text-2xl font-semibold",
-              free >= 0 ? "text-accent-green" : "text-coral",
-            )}
-          >
-            {formatMoney(free)}
+        {capped && (
+          <div className="card p-5">
+            <div className="text-sm text-ink-soft mb-1">{tr("Remaining")}</div>
+            <div
+              className={cn(
+                "text-2xl font-semibold",
+                free >= 0 ? "text-accent-green" : "text-coral",
+              )}
+            >
+              {formatMoney(free)}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* 50/30/20 overview */}
@@ -221,14 +234,15 @@ export function BudgetsClient({
       {/* Per-category, grouped. Categories with no cap AND nothing spent are folded; they stay one click away to set a cap. */}
       {groups.map((g) => {
         const rows = spend.filter((c) => c.group === g);
-        const active = rows.filter((c) => c.budget != null || Math.abs(c.spent) >= 0.005);
-        const idle = rows.filter((c) => !(c.budget != null || Math.abs(c.spent) >= 0.005));
+        const used = (c: CategorySlice) => (capped && c.budget != null) || Math.abs(c.spent) >= 0.005;
+        const active = rows.filter(used);
+        const idle = capped ? rows.filter((c) => !used(c)) : [];
         return (
           <div key={g} className="card p-6">
             <h2 className="text-sm text-ink-soft mb-1">{GROUP_LABEL[g]}</h2>
             <div className="divide-y divide-white/5">
               {active.map((c) => (
-                <BudgetRow key={c.id} slice={c} />
+                <BudgetRow key={c.id} slice={c} capped={capped} />
               ))}
             </div>
             {idle.length > 0 && (
@@ -239,7 +253,7 @@ export function BudgetsClient({
                 </summary>
                 <div className="divide-y divide-white/5 mt-2">
                   {idle.map((c) => (
-                    <BudgetRow key={c.id} slice={c} />
+                    <BudgetRow key={c.id} slice={c} capped={capped} />
                   ))}
                 </div>
               </details>
@@ -249,7 +263,9 @@ export function BudgetsClient({
       })}
 
       <p className="text-xs text-ink-muted">
-        {tr("Set a monthly cap per category. Leave it empty for no limit. A bar turns orange when you go over.")}
+        {capped
+          ? tr("Set a monthly cap per category. Leave it empty for no limit. A bar turns orange when you go over.")
+          : tr("Budgets are counted on the {tab} tab only.", { tab: tr("Private") })}
       </p>
     </div>
   );

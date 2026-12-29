@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { getBudgetStatus, getDashboard, latestTxnMonth, type Scope } from "@/lib/finance";
+import { getBudgetStatus, getCompanies, getDashboard, latestTxnMonth, type Scope } from "@/lib/finance";
+import { budgetsApply } from "@/lib/scope";
 import { ScopeTabs, parseScope, scopeLabel } from "@/components/ScopeTabs";
 import { monthLabel } from "@/lib/utils";
 import { MonthPicker } from "@/components/MonthPicker";
@@ -32,9 +33,10 @@ export default async function BudgetsPage({
   // aggregate that used to sit here summed native amounts across currencies, left
   // out uncategorised income and ignored pay handed back
   // dashboard showed for the same month and scope.
-  const [categories, dashboard] = await Promise.all([
+  const [categories, dashboard, companies] = await Promise.all([
     getBudgetStatus(session.userId, ref, scope),
     getDashboard(session.userId, ref, scope),
+    getCompanies(session.userId),
   ]);
 
   const monthStr = ref.toISOString().slice(0, 7);
@@ -59,6 +61,7 @@ export default async function BudgetsPage({
       <BudgetsClient
         categories={categories}
         income={dashboard.income}
+        capped={budgetsApply(scope, companies)}
       />
     </div>
   );
