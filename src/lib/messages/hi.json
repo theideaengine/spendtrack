@@ -1185,6 +1185,7 @@
  "Money out: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "गया पैसा: स्टेटमेंट में {printed} छपा है, पंक्तियों का जोड़ {sum} है, {gap} का अंतर।",
  "Money in: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "आया पैसा: स्टेटमेंट में {printed} छपा है, पंक्तियों का जोड़ {sum} है, {gap} का अंतर।",
  "The rows do not add up to what the file prints.": "पंक्तियों का जोड़ फ़ाइल में छपे आँकड़े से मेल नहीं खाता।",
+ "A line that moves {amount} and prints a balance of {printed} could not be read as a transaction.": "{amount} राशि और {printed} शेष वाली एक पंक्ति को लेन-देन के रूप में पढ़ा नहीं जा सका।",
  "This statement cannot be imported.": "यह स्टेटमेंट इम्पोर्ट नहीं हो सकता।",
  "Export it again from the bank.": "इसे बैंक से दोबारा एक्सपोर्ट करें।",
  "This file has no totals to check against. Check the rows yourself before you import.": "इस फ़ाइल में मिलान के लिए कोई कुल रकम नहीं है। इम्पोर्ट से पहले पंक्तियाँ खुद जाँचें।",

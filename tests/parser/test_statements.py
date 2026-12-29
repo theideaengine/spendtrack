@@ -128,6 +128,13 @@ def test_wise_pdf_line_without_a_date_is_not_lost_silently():
     assert rows.chain_ok is False
 
 
+def test_wise_pdf_break_of_an_unread_line_carries_its_amount():
+    text = "EUR statement\nCard fee 0 -10.00 90.00\nx\nx\nx\nx\nx\nShop -5.00 100.00\n3 July 2031 | Transaction: CARD-1\n"
+    rows, _ = P.parse_wise(text)
+    assert rows.chain_ok is False
+    assert rows.chain_break == {"date": None, "printed": 90.0, "expected": None, "amount": -10.0}
+
+
 def test_wise_pdf_exchange_description_is_not_a_second_row():
     # the description names two amounts; only the line below it is the movement
     text = ("Wise Europe SA\nEUR statement\n"

@@ -1155,6 +1155,7 @@
  "Money out: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "支出：对账单印的是 {printed}，各行合计为 {sum}，相差 {gap}。",
  "Money in: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "收入：对账单印的是 {printed}，各行合计为 {sum}，相差 {gap}。",
  "The rows do not add up to what the file prints.": "各行合计与文件印的数字不符。",
+ "A line that moves {amount} and prints a balance of {printed} could not be read as a transaction.": "有一行金额为 {amount}、余额为 {printed} 的记录无法读作交易。",
  "This statement cannot be imported.": "无法导入此对账单。",
  "Export it again from the bank.": "请从银行重新导出。",
  "This file has no totals to check against. Check the rows yourself before you import.": "此文件没有可核对的总额。导入前请自行检查各行。",

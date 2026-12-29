@@ -1245,6 +1245,7 @@
  "Money out: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "Расход: в выписке указано {printed}, сумма строк {sum}, расхождение {gap}.",
  "Money in: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "Приход: в выписке указано {printed}, сумма строк {sum}, расхождение {gap}.",
  "The rows do not add up to what the file prints.": "Сумма строк не сходится с тем, что указано в файле.",
+ "A line that moves {amount} and prints a balance of {printed} could not be read as a transaction.": "Строку с суммой {amount} и остатком {printed} не удалось прочитать как операцию.",
  "This statement cannot be imported.": "Эту выписку нельзя импортировать.",
  "Export it again from the bank.": "Выгрузите её из банка ещё раз.",
  "This file has no totals to check against. Check the rows yourself before you import.": "В этом файле нет итогов для сверки. Проверьте строки сами перед импортом.",

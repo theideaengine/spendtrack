@@ -57,6 +57,14 @@ describe("importBlock", () => {
   });
 });
 
+describe("importBlock, a line that could not be read", () => {
+  it("names its amount and balance instead of failing", () => {
+    const text = importBlock({ checked: true, ok: false, chainBreak: { date: null, printed: 90, expected: null, amount: -10 } });
+    expect(text).toContain("cannot be imported");
+    expect(text).toContain("A line that moves -10.00 and prints a balance of 90.00 could not be read as a transaction.");
+  });
+});
+
 describe("noTotalsNote", () => {
   it("is shown when nothing could be checked", () => {
     expect(noTotalsNote(null)).toBe(NO_TOTALS_NOTE);

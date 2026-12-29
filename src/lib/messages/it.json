@@ -1185,6 +1185,7 @@
  "Money out: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "Uscite: l'estratto conto riporta {printed}, le righe sommano {sum}, una differenza di {gap}.",
  "Money in: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "Entrate: l'estratto conto riporta {printed}, le righe sommano {sum}, una differenza di {gap}.",
  "The rows do not add up to what the file prints.": "La somma delle righe non corrisponde a quanto riporta il file.",
+ "A line that moves {amount} and prints a balance of {printed} could not be read as a transaction.": "Una riga con un movimento di {amount} e un saldo di {printed} non è stata letta come transazione.",
  "This statement cannot be imported.": "Questo estratto conto non si può importare.",
  "Export it again from the bank.": "Esportalo di nuovo dalla banca.",
  "This file has no totals to check against. Check the rows yourself before you import.": "Questo file non ha totali con cui confrontare. Controlla tu le righe prima di importare.",

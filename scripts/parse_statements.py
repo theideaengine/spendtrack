@@ -572,7 +572,8 @@ def parse_wise(text):
         for k in links:
             if k["Amount"] and not k["_row"]:
                 rows.chain_ok = False
-                rows.chain_break = rows.chain_break or {"date": k["Date"], "printed": k["_bal"], "expected": None}
+                # No date and no expected balance: the line never became a row. Its amount names it.
+                rows.chain_break = rows.chain_break or {"date": k["Date"], "printed": k["_bal"], "expected": None, "amount": k["Amount"]}
     return rows, None
 
 

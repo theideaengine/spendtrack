@@ -21,8 +21,8 @@ export interface Validation {
   /** What the statement prints. */
   statementOut?: number;
   statementIn?: number;
-  /** First place where a running balance does not follow from the rows. */
-  chainBreak?: { date: string; printed: number; expected: number } | null;
+  /** First place where a running balance does not follow from the rows. `expected` is null for a line that could not be read. */
+  chainBreak?: { date: string | null; printed: number; expected: number | null; amount?: number } | null;
   detail?: string;
 }
 
@@ -50,11 +50,16 @@ export function checkTotals(rows: { Amount: number }[], v: Validation | null | u
 export function importBlock(v: Validation | null | undefined): string | null {
   if (!v || !v.checked || v.ok !== false) return null;
   const parts: string[] = [];
-  if (v.chainBreak) {
+  const brk = v.chainBreak;
+  if (brk) {
     parts.push(
-      tr("On {date} the file prints a balance of {printed}, but the rows before it add up to {expected}, a gap of {gap}.", {
-        date: v.chainBreak.date, printed: eur(v.chainBreak.printed), expected: eur(v.chainBreak.expected), gap: gap(v.chainBreak.printed, v.chainBreak.expected),
-      }),
+      brk.date != null && brk.expected != null
+        ? tr("On {date} the file prints a balance of {printed}, but the rows before it add up to {expected}, a gap of {gap}.", {
+            date: brk.date, printed: eur(brk.printed), expected: eur(brk.expected), gap: gap(brk.printed, brk.expected),
+          })
+        : tr("A line that moves {amount} and prints a balance of {printed} could not be read as a transaction.", {
+            amount: brk.amount == null ? "?" : eur(brk.amount), printed: eur(brk.printed),
+          }),
     );
   }
   if (v.statementOut != null && v.statementIn != null && v.out != null && v.in != null) {

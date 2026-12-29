@@ -1155,6 +1155,7 @@
  "Money out: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "出金：明細の印字は{printed}、行の合計は{sum}で、{gap}の差があります。",
  "Money in: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "入金：明細の印字は{printed}、行の合計は{sum}で、{gap}の差があります。",
  "The rows do not add up to what the file prints.": "行の合計がファイルの印字と一致しません。",
+ "A line that moves {amount} and prints a balance of {printed} could not be read as a transaction.": "金額 {amount}、残高 {printed} の行を取引として読み取れませんでした。",
  "This statement cannot be imported.": "この明細は取り込めません。",
  "Export it again from the bank.": "銀行からもう一度書き出してください。",
  "This file has no totals to check against. Check the rows yourself before you import.": "このファイルには照合できる合計がありません。取り込む前に行をご自身で確認してください。",

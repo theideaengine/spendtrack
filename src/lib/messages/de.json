@@ -1185,6 +1185,7 @@
  "Money out: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "Geldausgang: Im Kontoauszug steht {printed}, die Zeilen ergeben {sum}, eine Differenz von {gap}.",
  "Money in: the statement prints {printed}, the rows add up to {sum}, a gap of {gap}.": "Geldeingang: Im Kontoauszug steht {printed}, die Zeilen ergeben {sum}, eine Differenz von {gap}.",
  "The rows do not add up to what the file prints.": "Die Zeilen ergeben nicht die Summe, die in der Datei steht.",
+ "A line that moves {amount} and prints a balance of {printed} could not be read as a transaction.": "Eine Zeile mit dem Betrag {amount} und dem Saldo {printed} konnte nicht als Buchung gelesen werden.",
  "This statement cannot be imported.": "Dieser Kontoauszug kann nicht importiert werden.",
  "Export it again from the bank.": "Exportiere ihn noch einmal bei der Bank.",
  "This file has no totals to check against. Check the rows yourself before you import.": "Diese Datei enthält keine Summen zum Abgleichen. Prüfe die Zeilen selbst, bevor du importierst.",
