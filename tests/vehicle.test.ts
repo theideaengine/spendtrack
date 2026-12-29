@@ -33,8 +33,8 @@ describe("signedEur", () => {
   });
 
   it("converts a foreign-currency charge to EUR", () => {
-    // GBP rate is 1/0.8583.
-    expect(signedEur(charge(10, { currency: "GBP" }))).toBeCloseTo(11.651, 3);
+    // GBP rate is 1/0.83538.
+    expect(signedEur(charge(10, { currency: "GBP" }))).toBeCloseTo(11.971, 3);
   });
 });
 

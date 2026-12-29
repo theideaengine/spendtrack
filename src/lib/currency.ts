@@ -1,17 +1,18 @@
 /**
  * Multi-currency support. Transactions are stored in their native currency;
- * the dashboard/budgets show a unified EUR base using these static rates.
+ * totals convert them into the main currency, through EUR.
  *
- * This table is the FALLBACK: `toEur(amount, ccy, date)`
- * uses the ECB fixing for the transaction date when the server has loaded one
+ * The table below is only the FALLBACK, used when no rate is stored: `toEur(amount, ccy, date)`
+ * takes the ECB fixing for the transaction date when the server has loaded one
  * (fx_rates table, see the block further down and src/lib/fx.ts).
  *
- * Rates are EUR per 1 unit of the currency — ECB euro reference rates of
- * eurofxref-daily.xml, inverted. Refresh them from time to time.
- * BGN is pegged to EUR at 1.95583, so its rate is exact. AED is not an ECB currency:
+ * Rates are EUR per 1 unit of the currency, all of ONE day: the ECB euro reference rates of
+ * 2026-12-28 (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml), inverted.
+ * RUB, which the ECB no longer publishes, is the Bank of Russia rate in force on the same day
+ * (https://www.cbr.ru/scripts/XML_daily.asp?date_req=28/12/2026).
+ * BGN is fixed to EUR at 1.95583, so its rate is exact. AED is not an ECB currency:
  * it is pegged to USD at 3.6725, so its rate is derived from the USD one.
- * Everything else fluctuates, so the EUR figures are "≈" — good for trends and
- * budgets, not accounting-exact. Adjust here; everything re-derives from this map.
+ * To refresh, replace every value with the rates of one newer day and change the date here.
  *
  * 🚨 A code that is NOT in this map has no rate, and nothing may guess one. `toEur` never falls
  * back to 1:1 (a 5,000 TRY row would count as 5,000 EUR): it throws, and every write
@@ -20,39 +21,39 @@
  */
 export const RATES_TO_EUR: Record<string, number> = {
   EUR: 1,
-  BGN: 1 / 1.95583, // pegged
-  GBP: 1 / 0.8583, // 1.1651
-  USD: 1 / 1.1481, // 0.8710
-  CHF: 1 / 0.9466, // 1.0564
-  RON: 1 / 5.2624, // 0.1900
-  PHP: 1 / 72.006, // 0.01389
-  PLN: 1 / 4.358, // 0.2295
-  CZK: 1 / 24.308, // 0.04114
-  HUF: 1 / 362.98, // 0.002755
-  SEK: 1 / 11.2715, // 0.08872
-  NOK: 1 / 10.825, // 0.09238
-  DKK: 1 / 7.4753, // 0.1338
-  TRY: 1 / 55.8841, // 0.01789
-  THB: 1 / 38.237, // 0.02615
-  AED: 1 / (1.1481 * 3.6725), // USD peg → 0.2372
-  // More currencies for imports from other countries (ECB euro reference rates).
-  JPY: 1 / 172.87,
-  BRL: 1 / 6.0752,
-  CNY: 1 / 7.1757,
-  INR: 1 / 98.813,
-  AUD: 1 / 1.6548,
-  CAD: 1 / 1.5453,
-  HKD: 1 / 8.3868,
-  IDR: 1 / 19717.36,
-  ILS: 1 / 3.5508,
-  ISK: 1 / 136.4,
-  KRW: 1 / 1439.74,
-  MXN: 1 / 21.3959,
-  MYR: 1 / 4.4807,
-  NZD: 1 / 1.9989,
-  SGD: 1 / 1.3933,
-  ZAR: 1 / 18.9676,
-  RUB: 1 / 89.3788, // no ECB rate since 2022: Bank of Russia
+  BGN: 1 / 1.95583, // fixed
+  GBP: 1 / 0.83538,
+  USD: 1 / 1.0677,
+  CHF: 1 / 0.9237,
+  RON: 1 / 5.3487,
+  PHP: 1 / 68.815,
+  PLN: 1 / 4.443,
+  CZK: 1 / 24.518,
+  HUF: 1 / 365.85,
+  SEK: 1 / 11.2335,
+  NOK: 1 / 10.6288,
+  DKK: 1 / 7.4747,
+  TRY: 1 / 55.1446,
+  THB: 1 / 36.345,
+  AED: 1 / (1.0677 * 3.6725), // USD peg
+  // More currencies for imports from other countries.
+  JPY: 1 / 173.58,
+  BRL: 1 / 6.0621,
+  CNY: 1 / 7.1355,
+  INR: 1 / 99.8255,
+  AUD: 1 / 1.6424,
+  CAD: 1 / 1.5321,
+  HKD: 1 / 8.3699,
+  IDR: 1 / 19696.93,
+  ILS: 1 / 3.55,
+  ISK: 1 / 135.6,
+  KRW: 1 / 1430.08,
+  MXN: 1 / 21.3089,
+  MYR: 1 / 4.4496,
+  NZD: 1 / 1.9853,
+  SGD: 1 / 1.3892,
+  ZAR: 1 / 19.0743,
+  RUB: 1 / 87.5963, // Bank of Russia
 };
 
 /** Currencies offered in the manual-entry pickers. */
@@ -209,9 +210,9 @@ export function latestDailyRates(): DailyRate[] {
   }));
 }
 
-/** Load `rows` only where no rates are loaded yet, so a full history is never replaced by one day. */
+/** Load `rows` where no rates are loaded yet or where they are newer, so a full history is never replaced by one day of it. */
 export function seedDailyRates(rows: DailyRate[]): void {
-  if (DAILY.size === 0 && rows.length > 0) setDailyRates(rows);
+  if (rows.some((r) => DAILY.size === 0 || r.date > (DAILY_LATEST ?? ""))) setDailyRates(rows);
 }
 
 /** How many currencies have daily rates loaded, and the newest fixing date. */

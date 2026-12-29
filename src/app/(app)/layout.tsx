@@ -33,7 +33,7 @@ export default async function AppLayout({
           </Link> })}
         </p>
       )}
-      <MainCurrencyProvider code={currency} rates={currency === "EUR" ? [] : latestDailyRates()}>
+      <MainCurrencyProvider code={currency} rates={latestDailyRates()}>
         {children}
       </MainCurrencyProvider>
     </AppShell>

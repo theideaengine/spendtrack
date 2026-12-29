@@ -17,15 +17,20 @@ describe("toEur", () => {
     expect(toEur(195.583, "BGN")).toBeCloseTo(100, 6);
   });
 
-  it("converts GBP/USD at the ECB reference rates of 2031-09-17", () => {
-    expect(toEur(85.83, "GBP")).toBeCloseTo(100, 6);
-    expect(toEur(114.81, "USD")).toBeCloseTo(100, 6);
+  it("converts GBP/USD at the ECB reference rates of 2026-12-28", () => {
+    expect(toEur(83.538, "GBP")).toBeCloseTo(100, 6);
+    expect(toEur(106.77, "USD")).toBeCloseTo(100, 6);
+  });
+
+  it("holds the rates of one day, the one its comment names", () => {
+    const oneDay = { JPY: 173.58, THB: 36.345, DKK: 7.4747, ZAR: 19.0743, TRY: 55.1446, RUB: 87.5963 };
+    for (const [code, perEur] of Object.entries(oneDay)) expect(RATES_TO_EUR[code], code).toBeCloseTo(1 / perEur, 12);
   });
 
   it("converts each amount exactly once", () => {
     // A GBP row and a TRY row in one sum: an amount + 5,000 TRY is ~an amount, not 5,100.
     const total = toEur(100, "GBP") + toEur(5000, "TRY");
-    expect(total).toBeCloseTo(100 / 0.8583 + 5000 / 55.8841, 6);
+    expect(total).toBeCloseTo(100 / 0.83538 + 5000 / 55.1446, 6);
     expect(total).toBeLessThan(250);
   });
 

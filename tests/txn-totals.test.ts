@@ -79,7 +79,7 @@ describe("Transactions page totals = dashboard for the same month", () => {
     expect(page.expense).toBeCloseTo(1198.32, 2);
     expect(page.expense).toBeCloseTo(dash.spent, 9);
     // the browser's old figure (static table) was different
-    expect(1000 * RATES_TO_EUR.GBP).toBeCloseTo(1165.09, 2);
+    expect(1000 * RATES_TO_EUR.GBP).toBeCloseTo(1197.06, 2);
     expect(page.mixed).toBe(true);
   });
 
