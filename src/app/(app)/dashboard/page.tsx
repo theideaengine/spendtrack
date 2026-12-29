@@ -13,18 +13,18 @@ import { getUsual, overUsual } from "@/lib/overview";
 import { budgetsApply } from "@/lib/scope";
 import { getUnusual } from "@/lib/unusual-data";
 import { statusSummary } from "@/lib/recurring-status";
-import { cn, formatAmount, formatDate, formatMoney, monthLabel, roundToTotal } from "@/lib/utils";
+import { cn, formatAmount, formatDate, formatMoney, monthLabel } from "@/lib/utils";
 import { tr, trx, trn, mark } from "@/lib/i18n";
 import { monthName } from "@/lib/labels";
 import { inEveryLanguage } from "@/lib/language";
 
 export const dynamic = "force-dynamic";
 
-/** The three costs pinned to the picture: the fridge side, the lamp and the front door. By name, because users rename freely. */
+/** The three costs pinned to the picture: the fridge side, the lamp and the front door. The default category, else by name. */
 const PINS = mark([
-  { match: /grocer|food|supermarket/i, category: "Groceries", left: "27%", top: "37%" },
-  { match: /utilit|energy|electric|power/i, category: "Utilities", left: "50%", top: "13%" },
-  { match: /^rent|mortgage|housing/i, category: "Rent", left: "77%", top: "36%" },
+  { key: "groceries", match: /grocer|food|supermarket/i, category: "Groceries", left: "27%", top: "37%" },
+  { key: "utilities", match: /utilit|energy|electric|power/i, category: "Utilities", left: "50%", top: "13%" },
+  { key: "rent", match: /^rent|mortgage|housing/i, category: "Rent", left: "77%", top: "36%" },
 ]);
 const whole = (n: number) => formatMoney(Math.round(Math.abs(n)), true);
 
@@ -75,17 +75,14 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     .sort((a, b) => b.spent - a.spent)
     .map((c) => (capped ? c : { ...c, budget: null }));
   const rest = spend.slice(7).reduce((n, c) => n + c.spent, 0);
-  // The rows, the "smaller" line and the pins add up to the headline.
-  const parts = spend.slice(0, 7).map((c) => c.spent);
-  if (Math.abs(rest) >= 0.5) parts.push(rest);
-  const rounded = roundToTotal(parts, Math.round(d.spent));
-  const shown = spend.slice(0, 7).map((c, i) => ({ ...c, rounded: rounded[i] }));
+  // Every figure is its own amount, rounded: the rows may be a euro off the headline.
+  const shown = spend.slice(0, 7);
   const missed = statusSummary(Object.values(statuses)).missed;
   const ahead = d.upcoming.filter((u) => u.daysUntil >= 0);
   const late = d.upcoming.length - ahead.length;
   const pins = PINS.flatMap((p) => {
-    const c = spend.find((x) => p.match.test(x.name) || inEveryLanguage(p.category).includes(x.name));
-    return c && c.spent > 0 ? [{ ...p, name: c.name, amount: shown.find((s) => s.id === c.id)?.rounded ?? c.spent }] : [];
+    const c = spend.find((x) => x.defaultKey === p.key) ?? spend.find((x) => !x.defaultKey && (p.match.test(x.name) || inEveryLanguage(p.category).includes(x.name)));
+    return c && c.spent > 0 ? [{ ...p, name: c.name, amount: c.spent }] : [];
   });
   const query = `month=${month}`;
   // The biggest thing out of the ordinary; the transactions page has the rest.
@@ -166,7 +163,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             {Math.abs(rest) >= 0.5 && (
               <p className="mt-2 flex justify-between text-sm text-ink-muted">
                 <span>{tr("{n} smaller", { n: spend.length - 7 })}</span>
-                <span className="tabular-nums">{whole(rounded[shown.length])}</span>
+                <span className="tabular-nums">{whole(rest)}</span>
               </p>
             )}
           </Card>
@@ -268,7 +265,7 @@ function Card({ title, href, link, className, children }: { title: string; href:
 }
 
 /** One bar per category. The scale ends at the biggest amount or budget, except when one cost (the rent) dwarfs the rest. */
-function CategoryBars({ list }: { list: (CategorySlice & { rounded: number })[] }) {
+function CategoryBars({ list }: { list: CategorySlice[] }) {
   const tops = list.map((c) => Math.max(c.spent, c.budget ?? 0)).sort((a, b) => b - a);
   const max = tops.length > 2 && tops[0] > 2 * tops[1] ? tops[1] : tops[0] || 1;
   const w = (n: number) => `${Math.min(100, Math.max(0, (n / max) * 100))}%`;
@@ -286,7 +283,7 @@ function CategoryBars({ list }: { list: (CategorySlice & { rounded: number })[] 
               <i className={over ? "over" : undefined} style={{ width: w(c.spent) }} />
               {c.budget != null && c.budget > 0 && c.budget <= max && <u style={{ left: `calc(${w(c.budget)} - 2px)` }} />}
             </span>
-            <span className="min-w-[3.6rem] text-right font-semibold tabular-nums">{c.spent < 0 ? "+" : ""}{whole(c.rounded)}</span>
+            <span className="min-w-[3.6rem] text-right font-semibold tabular-nums">{c.spent < 0 ? "+" : ""}{whole(c.spent)}</span>
           </li>
         );
       })}

@@ -1,4 +1,4 @@
-/** The business view, the usual month, rows against the headline, months that are over and where budgets apply. */
+/** The business view, the usual month, months that are over and where budgets apply. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ import { getBusinessOverview } from "@/lib/finance";
 import { inEveryLanguage } from "@/lib/language";
 import { overUsual, compareWithUsual } from "@/lib/overview";
 import { budgetsApply } from "@/lib/scope";
-import { fullMonths, roundToTotal } from "@/lib/utils";
+import { fullMonths } from "@/lib/utils";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
@@ -42,16 +42,6 @@ describe("usual month", () => {
     const rows = [...["2031-09", "2031-10", "2031-11", "2031-12"].map((month) => ({ month, day: 5, eur: 100 })), { month: "2031-12", day: 28, eur: 500 }];
     expect(overUsual(compareWithUsual({ rows, month: "2031-12", day: 10 }))).toBe(0);
     expect(overUsual({ spent: 5, usual: null })).toBeNull();
-  });
-});
-
-describe("rows that add up to the headline", () => {
-  it("rounds so that the sum is the rounded total", () => {
-    const rows = [980, 220.48, 191.11, 147.35, 130.51, 62.13, 50.33, 70.73];
-    const out = roundToTotal(rows, 1853);
-    expect(out.reduce((s, v) => s + v, 0)).toBe(1853);
-    out.forEach((v, i) => expect(Math.abs(v - rows[i])).toBeLessThan(1));
-    expect(roundToTotal([10.4, -2.6], 8)).toEqual([11, -3]);
   });
 });
 

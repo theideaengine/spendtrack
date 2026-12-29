@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
     loadRules(userId),
     prisma.category.findMany({
       where: { userId, isArchived: false },
-      select: { id: true, name: true },
+      select: { id: true, name: true, defaultKey: true },
     }),
   ]);
 

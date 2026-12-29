@@ -47,6 +47,7 @@ export async function POST(request: NextRequest) {
           type: s.type,
           cadence: s.cadence,
           nextDate: new Date(`${s.nextDate}T00:00:00Z`),
+          anchorDay: s.cadence === "WEEKLY" ? null : s.anchorDay,
           categoryId: categoryId ?? null,
           accountId: s.accountId,
           active: true,

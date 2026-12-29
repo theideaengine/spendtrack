@@ -87,6 +87,19 @@ describe("POST /api/recurring/[id]/post", () => {
     }
   });
 
+  it("uses the rule's own day, whatever the bank booked", async () => {
+    db.recurringRule.findFirst.mockResolvedValue(rule({ nextDate: new Date("2031-02-28T00:00:00Z"), anchorDay: 28, endDate: null }));
+    db.transaction.findMany.mockResolvedValue([{ date: new Date("2031-01-30T00:00:00Z") }]);
+    expect((await (await POST(req(), ctx)).json()).nextDate.slice(0, 10)).toBe("2031-03-28");
+    expect(db.recurringRule.update.mock.calls[0][0].data.anchorDay).toBe(28);
+  });
+
+  it("does not take a bank-shifted day over the day the other bookings show", async () => {
+    db.recurringRule.findFirst.mockResolvedValue(rule({ nextDate: new Date("2031-02-28T00:00:00Z"), endDate: null }));
+    db.transaction.findMany.mockResolvedValue(["2031-01-30", "2030-12-28", "2030-11-28"].map((d) => ({ date: new Date(`${d}T00:00:00Z`) })));
+    expect((await (await POST(req(), ctx)).json()).nextDate.slice(0, 10)).toBe("2031-03-28");
+  });
+
   it("refuses a rule that has ended", async () => {
     db.recurringRule.findFirst.mockResolvedValue(
       rule({ nextDate: new Date("2031-08-31T00:00:00Z"), endDate: new Date("2031-07-31T00:00:00Z") }),

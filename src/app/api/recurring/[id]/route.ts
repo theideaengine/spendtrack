@@ -19,7 +19,7 @@ export async function PATCH(
   if (invalid) return invalid;
   const existing = await prisma.recurringRule.findFirst({
     where: { id, userId },
-    select: { id: true },
+    select: { id: true, nextDate: true },
   });
   if (!existing) {
     return NextResponse.json({ error: tr("Not found") }, { status: 404 });
@@ -84,6 +84,8 @@ export async function PATCH(
         ...(d.type !== undefined && { type: d.type }),
         ...(d.cadence !== undefined && { cadence: d.cadence }),
         ...(d.nextDate !== undefined && { nextDate: new Date(d.nextDate) }),
+        // A date moved by hand is the bill's new day; the edit dialog echoes an unmoved one back, which keeps it.
+        ...(d.nextDate !== undefined && existing.nextDate?.toISOString().slice(0, 10) !== d.nextDate.slice(0, 10) && { anchorDay: new Date(d.nextDate).getUTCDate() }),
         ...(d.endDate !== undefined && {
           endDate: d.endDate ? new Date(d.endDate) : null,
         }),

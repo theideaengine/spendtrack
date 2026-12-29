@@ -131,7 +131,7 @@ async function createDemo(today: Date): Promise<SetupUser> {
     });
     await tx.recurringRule.createMany({
       data: demo.recurring.map((r) => ({
-        userId, categoryId: category[r.category], accountId: account[r.account], merchant: r.merchant, amount: r.amount, type: r.type, cadence: r.cadence, nextDate: day(r.nextDate),
+        userId, categoryId: category[r.category], accountId: account[r.account], merchant: r.merchant, amount: r.amount, type: r.type, cadence: r.cadence, nextDate: day(r.nextDate), anchorDay: day(r.nextDate).getUTCDate(),
       })),
     });
     await tx.accountBalance.createMany({ data: demo.balances.map((b) => ({ userId, accountId: account[b.account], asOf: day(b.asOf), balance: b.balance, source: "demo" })) });

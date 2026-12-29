@@ -50,6 +50,7 @@ export async function POST(request: NextRequest) {
       type: d.type,
       cadence: d.cadence,
       nextDate: new Date(d.nextDate),
+      anchorDay: new Date(d.nextDate).getUTCDate(),
       endDate: d.endDate ? new Date(d.endDate) : null,
       categoryId: d.categoryId ?? null,
       accountId: d.accountId ?? null,

@@ -3,6 +3,11 @@ import { tr, mark } from "./i18n";
 
 type Group = "INCOME" | "NEEDS" | "WANTS" | "SAVINGS";
 
+/** Is this the default category `slug`? By its key, whatever it is called; a category made by hand, by its name. */
+export function isDefaultCategory(c: { name: string; defaultKey?: string | null }, slug: string, names: string[]): boolean {
+  return c.defaultKey === slug || (!c.defaultKey && names.includes(c.name));
+}
+
 export interface DefaultCategory {
   slug: string;
   name: string;
@@ -39,7 +44,7 @@ export async function createDefaultCategories(
   for (const [i, c] of DEFAULT_CATEGORIES.entries()) {
     const row = await tx.category.create({
       data: {
-        userId, name: tr(c.name), group: c.group, color: c.color, sortOrder: i,
+        userId, name: tr(c.name), defaultKey: c.slug, group: c.group, color: c.color, sortOrder: i,
         excludeFromTotals: c.excludeFromTotals ?? false, monthlyBudget: budgets[c.slug] ?? null,
       },
       select: { id: true },

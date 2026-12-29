@@ -56,7 +56,7 @@ afterEach(() => {
 const overview = async (scope: string) => render(await OverviewPage({ searchParams: Promise.resolve({ month: "2031-12", scope }) }));
 
 describe("overview", () => {
-  it("says by how much a budget is over, and the rows add up to the headline", async () => {
+  it("says by how much a budget is over, and every row shows its own amount", async () => {
     const { container } = await overview("personal");
     expect(screen.getByText("over by €41")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("€1,853 spent.");
@@ -64,9 +64,15 @@ describe("overview", () => {
     // the usual month is compared up to the same day, not with the whole month
     expect(screen.getByRole("heading", { level: 1 }).textContent).not.toContain("usual");
     const list = container.querySelector("ul")!;
-    const figures = [...list.querySelectorAll("li > span:last-child")].map((e) => e.textContent!);
-    figures.push(screen.getByText("2 smaller").nextElementSibling!.textContent!);
-    expect(figures.reduce((s, f) => s + Number(f.replace(/[^\d]/g, "")), 0)).toBe(1853);
+    const figures = [...list.querySelectorAll("li > span:last-child")].map((e) => e.textContent);
+    expect(figures).toEqual(["€980", "€220", "€191", "€147", "€131", "€62", "€50"]); // 220.48 stays €220
+    expect(screen.getByText("2 smaller").nextElementSibling!.textContent).toBe("€71"); // 46.75 + 23.98
+  });
+
+  it("pins a renamed default category to the picture", async () => {
+    data.getDashboard.mockResolvedValue({ ...(await data.getDashboard()), categories: [{ ...slice("Flat", 980, 980), defaultKey: "rent" }] });
+    const { container } = await overview("personal");
+    expect(container.querySelector(".pin")!.textContent).toBe("Flat €980");
   });
 
   it("keeps the household budgets off a business tab and off All", async () => {

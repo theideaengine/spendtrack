@@ -99,6 +99,19 @@ describe("POST /api/recurring/suggestions/confirm", () => {
     expect(upd.where).toEqual({ userId: "u1", id: { in: ["t1", "t2", "t3"] }, recurringId: null });
     expect(upd.data).toEqual({ recurringId: "rule-new" });
   });
+  it("stores the day a month-end bill falls on, although the next date is cut short", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2031-02-03T10:00:00Z"));
+    db.transaction.findMany.mockResolvedValue(["2030-11-30", "2030-12-31", "2031-01-31"].map((d, i) => ({ ...ROWS[i], date: new Date(`${d}T00:00:00Z`) })));
+    try {
+      expect((await confirm.POST(post({ key: KEY }))).status).toBe(201);
+    } finally {
+      vi.useRealTimers();
+    }
+    const data = db.recurringRule.create.mock.calls[0][0].data;
+    expect(data.nextDate.toISOString().slice(0, 10)).toBe("2031-02-28");
+    expect(data.anchorDay).toBe(31);
+  });
   it("404 for a key that is not (or no longer) suggested; 400 for a foreign category", async () => {
     expect((await confirm.POST(post({ key: "acc-x|EXPENSE|EUR|nothing" }))).status).toBe(404);
     db.category.findFirst.mockResolvedValueOnce(null);

@@ -139,9 +139,12 @@ export function categoriseSlug(merchant: string): string | null {
  */
 export function slugToCategoryId(
   slug: string | null,
-  categories: { id: string; name: string }[],
+  categories: { id: string; name: string; defaultKey?: string | null }[],
 ): string | null {
   if (!slug) return null;
+  // The default category itself, renamed or not.
+  const own = categories.find((c) => c.defaultKey === slug);
+  if (own) return own.id;
   const seeded = categories.find((c) => c.id === `seed-cat-${slug}`);
   if (seeded) return seeded.id;
   const byName = categories.find(

@@ -4,6 +4,7 @@ import { ensureFxRates } from "./fx";
 import { inScope, type Scope } from "./scope";
 import { expandSplits } from "./splits";
 import { inEveryLanguage } from "./language";
+import { isDefaultCategory } from "./default-categories";
 import {
   dec,
   monthStart,
@@ -11,6 +12,7 @@ import {
   addMonthsUTC,
   daysInMonth,
   advanceByCadence,
+  billDay,
 } from "./utils";
 import { tr, locale } from "./i18n";
 import { monthName } from "./labels";
@@ -32,6 +34,8 @@ export interface CategorySlice {
   color: string;
   group: string;
   budget: number | null; // EUR
+  /** Which default category this is, whatever it is called. */
+  defaultKey?: string | null;
   spent: number; // EUR
   pct: number | null;
 }
@@ -608,12 +612,12 @@ export function settlesOccurrence(
  * a Date with setUTCMonth skips February entirely.
  */
 export function nextUnsettledOccurrence(
-  rule: { nextDate: Date; cadence: string; amount: { toString(): string }; currency: string; type: string; accountId: string | null },
+  rule: { nextDate: Date; anchorDay?: number | null; cadence: string; amount: { toString(): string }; currency: string; type: string; accountId: string | null },
   rows: { amount: { toString(): string }; currency: string; type: string; date: Date; accountId: string | null }[],
   todayMs: number,
 ): Date {
   const first = new Date(rule.nextDate);
-  const day = first.getUTCDate();
+  const day = billDay(first, rule.anchorDay);
   const step = rule.cadence === "QUARTERLY" ? 3 : rule.cadence === "YEARLY" ? 12 : 1;
   const used = new Set<number>(); // one bank row settles one occurrence
   let occ = first;
@@ -683,8 +687,8 @@ export async function getDashboard(
       prisma.recurringRule.findMany({
         where: { userId, active: true },
         include: { category: true },
+        // every rule: a stored date is often long past (paid by import), so the eight oldest are not the eight next
         orderBy: { nextDate: "asc" },
-        take: 8,
       }),
       // EVERY category, archived included: a row in an archived category still
       // has a group (refund-vs-income) and a name/colour (donut). Using only the
@@ -744,6 +748,7 @@ export async function getDashboard(
       name: c.name,
       color: c.color,
       group: c.group,
+      defaultKey: c.defaultKey,
       budget,
       spent: s,
       pct: budget && budget > 0 ? s / budget : null,
@@ -1107,9 +1112,10 @@ export function occurrenceMonths(
   year: number,
   firstOpenMonth: number,
   today: Date | null = null,
+  anchorDay: number | null = null,
 ): number[] {
   const step = cadence === "QUARTERLY" ? 3 : cadence === "YEARLY" ? 12 : 1;
-  const day = nextDate.getUTCDate();
+  const day = billDay(nextDate, anchorDay);
   const endIdx = year * 12 + 11;
   const minIdx = year * 12;
   let idx = nextDate.getUTCFullYear() * 12 + nextDate.getUTCMonth();
@@ -1259,7 +1265,7 @@ export async function getIncomeOverview(
         remainingPayments += 1;
       }
     } else {
-      for (const m of occurrenceMonths(nd, ruleEnd, r.cadence, year, firstOpenMonth, today)) {
+      for (const m of occurrenceMonths(nd, ruleEnd, r.cadence, year, firstOpenMonth, today, r.anchorDay)) {
         // Paid early: the rule says the 30th, the money landed on the 25th and is
         // already imported. Until the 30th passes the occurrence is still "ahead of
         // today", so the month carried it twice — once as actual, once as forecast.
@@ -1358,7 +1364,7 @@ export async function getIncomeOverview(
     .filter((r) => {
       if (!r.endDate) return true;
       let next = new Date(r.nextDate);
-      const day = next.getUTCDate();
+      const day = billDay(next, r.anchorDay);
       while (next < today) next = advanceByCadence(next, r.cadence, day);
       return advanceByCadence(next, r.cadence, day) <= new Date(r.endDate);
     })
@@ -1448,7 +1454,7 @@ export async function getBusinessOverview(
     }),
     prisma.category.findMany({
       where: { userId },
-      select: { id: true, name: true, color: true, group: true, excludeFromTotals: true },
+      select: { id: true, name: true, defaultKey: true, color: true, group: true, excludeFromTotals: true },
     }),
     prisma.account.findMany({
       where: { userId, company },
@@ -1484,8 +1490,7 @@ export async function getBusinessOverview(
   const isRefund = makeIsRefund(groupById);
   const isReversal = makeIsIncomeReversal(groupById);
   const setAside = new Map<string, number>();
-  // The default category is stored in the language of the day it was made.
-  const transferNames = new Set(inEveryLanguage("Transfers"));
+  const transferNames = inEveryLanguage("Transfers");
   const excluded = new Set(cats.filter((c) => c.excludeFromTotals).map((c) => c.id));
   const acctById = new Map(accounts.map((a) => [a.id, a]));
 
@@ -1520,7 +1525,7 @@ export async function getBusinessOverview(
       // Transfers = own-account movement. Any OTHER excluded category (the
       // capitalised car, the flat-sale proceeds) is real money kept out of the
       // P&L on purpose — listed separately so the page can say what was left out.
-      if (cat && !transferNames.has(cat.name)) {
+      if (cat && !isDefaultCategory(cat, "transfers", transferNames)) {
         const k = `${t.type}|${cat.name}`;
         setAside.set(k, (setAside.get(k) ?? 0) + eur);
       } else {

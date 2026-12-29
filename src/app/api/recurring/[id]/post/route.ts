@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { badId } from "@/lib/validators";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth";
-import { advanceByCadence, anchorDayOf } from "@/lib/utils";
+import { advanceByCadence, anchorDayOf, billDay } from "@/lib/utils";
 import { tr } from "@/lib/i18n";
 
 /**
@@ -45,9 +45,10 @@ export async function POST(
     return NextResponse.json({ error: tr("Already logged for this date") }, { status: 409 });
   }
 
-  // A bill on the 31st stays on the 31st: the rule's date alone forgets that after a short month.
+  // A bill on the 31st stays on the 31st: the rule's date alone forgets that after a short month. The rule
+  // knows its day; an older rule without one reads it from what was booked before.
   const booked =
-    rule.cadence === "WEEKLY"
+    rule.cadence === "WEEKLY" || rule.anchorDay
       ? []
       : await prisma.transaction.findMany({
           where: { userId, recurringId: rule.id },
@@ -55,7 +56,8 @@ export async function POST(
           take: 24,
           select: { date: true },
         });
-  const nextDate = advanceByCadence(txnDate, rule.cadence, anchorDayOf(txnDate, booked.map((t) => t.date)));
+  const anchorDay = rule.cadence === "WEEKLY" ? null : rule.anchorDay ? billDay(txnDate, rule.anchorDay) : anchorDayOf(txnDate, booked.map((t) => t.date));
+  const nextDate = advanceByCadence(txnDate, rule.cadence, anchorDay ?? undefined);
 
   await prisma.$transaction([
     prisma.transaction.create({
@@ -78,7 +80,7 @@ export async function POST(
     }),
     prisma.recurringRule.update({
       where: { id: rule.id },
-      data: { nextDate },
+      data: { nextDate, anchorDay },
     }),
   ]);
 

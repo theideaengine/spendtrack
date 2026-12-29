@@ -75,7 +75,7 @@ export async function getRecurringStatuses(userId: string, today: Date = new Dat
       where: { userId, active: true },
       select: {
         id: true, merchant: true, amount: true, currency: true, type: true, cadence: true,
-        nextDate: true, endDate: true, active: true, accountId: true,
+        nextDate: true, anchorDay: true, endDate: true, active: true, accountId: true,
       },
     }),
     prisma.transaction.findMany({
@@ -85,7 +85,7 @@ export async function getRecurringStatuses(userId: string, today: Date = new Dat
   ]);
   const statusRules: StatusRule[] = rules.map((r) => ({
     id: r.id, merchant: r.merchant, amount: dec(r.amount), currency: r.currency, type: r.type,
-    cadence: r.cadence, nextDate: iso(r.nextDate), endDate: r.endDate ? iso(r.endDate) : null,
+    cadence: r.cadence, nextDate: iso(r.nextDate), anchorDay: r.anchorDay, endDate: r.endDate ? iso(r.endDate) : null,
     active: r.active, accountId: r.accountId,
   }));
   const statusRows: StatusTxn[] = rows.map((t) => ({

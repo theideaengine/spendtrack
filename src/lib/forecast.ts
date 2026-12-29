@@ -21,7 +21,7 @@
  */
 import { inScope, type Scope } from "./scope";
 import { toMain } from "./currency";
-import { advanceByCadence } from "./utils";
+import { advanceByCadence, billDay } from "./utils";
 
 export type ForecastScope = Scope;
 
@@ -46,6 +46,8 @@ export interface ForecastRule {
   type: "EXPENSE" | "INCOME";
   cadence: "WEEKLY" | "MONTHLY" | "QUARTERLY" | "YEARLY";
   nextDate: string; // YYYY-MM-DD
+  /** The day of month the bill falls on; null = the day of `nextDate`. */
+  anchorDay?: number | null;
   endDate: string | null;
   active: boolean;
   accountId: string | null;
@@ -78,8 +80,8 @@ const MAX_STEPS = 600;
 /** Occurrences of a rule strictly after `afterIso` and on/before `untilIso`. */
 export function ruleOccurrences(rule: ForecastRule, afterIso: string, untilIso: string): string[] {
   if (!rule.active) return [];
-  const anchor = +rule.nextDate.slice(8, 10);
   let d = new Date(rule.nextDate + "T00:00:00Z");
+  const anchor = billDay(d, rule.anchorDay);
   const out: string[] = [];
   for (let i = 0; i < MAX_STEPS; i++) {
     const iso = d.toISOString().slice(0, 10);
